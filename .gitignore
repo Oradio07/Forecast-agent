@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+cybersecurity_large_synthesized_data.csv
+cyber-risk-agent/

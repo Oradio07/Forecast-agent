@@ -1,0 +1,67 @@
+{
+  "attack_type": [
+    "Brute Force",
+    "Cross-Site Scripting",
+    "DDoS",
+    "Malware",
+    "Phishing",
+    "Ransomware",
+    "SQL Injection",
+    "Zero-Day Exploit"
+  ],
+  "target_system": [
+    "API",
+    "Cloud Service",
+    "Database",
+    "Email Server",
+    "IoT Device",
+    "Network Switch",
+    "User Account",
+    "Web Server"
+  ],
+  "security_tools_used": [
+    "Antivirus",
+    "Endpoint Detection",
+    "Firewall",
+    "IDS",
+    "MFA",
+    "SIEM",
+    "VPN",
+    "WAF"
+  ],
+  "user_role": [
+    "Admin",
+    "Contractor",
+    "Employee",
+    "External User"
+  ],
+  "location": [
+    "Australia",
+    "Brazil",
+    "Canada",
+    "China",
+    "France",
+    "Germany",
+    "India",
+    "Russia",
+    "UK",
+    "USA"
+  ],
+  "industry": [
+    "Education",
+    "Energy",
+    "Finance",
+    "Government",
+    "Healthcare",
+    "Manufacturing",
+    "Retail",
+    "Technology"
+  ],
+  "mitigation_method": [
+    "Block IP",
+    "Containment",
+    "Patch",
+    "Quarantine",
+    "Reset Credentials"
+  ]
+}
