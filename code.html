@@ -1,0 +1,2052 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SENTRY Agent App — Bastion</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#39FF6A',
+        'on-primary': '#050B07',
+        'secondary': '#C6F432',
+        'on-secondary': '#050B07',
+        'tertiary': '#FFB27A',
+        'on-tertiary': '#050B07',
+        'mid-green': '#1F7A3A',
+        'on-mid-green': '#FFFFFF',
+        'surface': '#050B07',
+        'on-surface': '#E8E8C6',
+        'surface-container-low': '#0B1F14',
+        'on-surface-container-low': '#E8E8C6',
+        'surface-container': '#151E14',
+        'on-surface-container': '#DBE6D5',
+        'surface-container-high': '#252525',
+        'on-surface-container-high': '#E8E8C6',
+        'surface-cream': '#E8E8C6',
+        'on-surface-cream': '#151E14',
+        'olive': '#474744',
+        'on-olive': '#E8E8C6',
+        'outline': '#536152',
+        'outline-variant': '#253425',
+        'error': '#FF5449',
+        'on-error': '#050B07',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'section-lg': '96px',
+        'page-margin': '40px',
+        'page-margin-mobile': '16px',
+      },
+      fontFamily: {
+        'display': ['"Anton"', 'sans-serif'],
+        'headline': ['"Anton"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Space Grotesk"', 'sans-serif'],
+        'label': ['"JetBrains Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['88px', { lineHeight: '84px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['64px', { lineHeight: '62px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['44px', { lineHeight: '46px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.75px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'micro': '200ms',
+        'reveal': '800ms',
+        'draw-svg': '1200ms',
+        'portal': '1000ms',
+      },
+      transitionDelay: {
+        'micro': '0ms',
+        'reveal': '0ms',
+        'draw-svg': '0ms',
+        'portal': '0ms',
+      },
+      transitionTimingFunction: {
+        'micro': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'reveal': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'draw-svg': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'portal': 'cubic-bezier(0.87, 0, 0.13, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=JetBrains+Mono:wght@500;600&amp;family=Space+Grotesk:wght@400;600;700&amp;family=Syne:ital,wght@0,700;1,700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .font-accent { font-family: 'Syne', sans-serif; }
+    .cyber-grid-bg {
+      background-image:
+        linear-gradient(rgba(57, 255, 106, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(57, 255, 106, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* Corner bracket HUD framing */
+    .corner-bracket { position: relative; }
+    .corner-bracket::before, .corner-bracket::after { content: ""; position: absolute; width: 14px; height: 14px; border-color: #39FF6A; border-style: solid; pointer-events: none; z-index: 5; }
+    .corner-bracket::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; border-top-left-radius: 12px; }
+    .corner-bracket::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; border-bottom-right-radius: 12px; }
+
+    /* Stepper image overlays: scanline + film grain */
+    .scanline-overlay {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(57, 255, 106, 0.06) 0px,
+        rgba(57, 255, 106, 0.06) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+    .film-grain {
+      background-image: radial-gradient(rgba(232, 232, 198, 0.07) 1px, transparent 0);
+      background-size: 16px 16px;
+    }
+    /* Recolor local zip artwork to match Bastion's cyber-green HUD palette */
+    .cyber-green-img {
+      filter: grayscale(1) sepia(1) hue-rotate(82deg) saturate(3.2) contrast(1.12) brightness(0.92);
+    }
+
+    /* Keyframes */
+    @keyframes float-orb { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+    @keyframes pulse-ring { 0%, 100% { transform: scale(1); opacity: 0.75; } 50% { transform: scale(1.06); opacity: 1; } }
+    @keyframes clip-reveal { 0% { clip-path: inset(0 0 100% 0); opacity: 0; transform: translateY(14px); } 100% { clip-path: inset(0 0 0% 0); opacity: 1; transform: translateY(0); } }
+    @keyframes glow-burst { 0% { transform: scale(0.96); opacity: 0.5; } 50% { transform: scale(1.015); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes ken-burns { 0% { transform: scale(1.05) translate3d(0, 0, 0); } 50% { transform: scale(1.12) translate3d(-1.5%, -1.5%, 0); } 100% { transform: scale(1.05) translate3d(0, 0, 0); } }
+    @keyframes scan-flash { 0% { top: -10%; opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { top: 110%; opacity: 0; } }
+    @keyframes radar-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes shield-idle-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(57, 255, 106, 0); border-color: rgba(83, 97, 82, 1); } 50% { box-shadow: 0 0 16px 0 rgba(57, 255, 106, 0.16); border-color: rgba(57, 255, 106, 0.55); } }
+    @keyframes tiny-scan { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+    @keyframes micro-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-3px); } }
+    @keyframes float-gain { 0% { opacity: 0; transform: translateY(6px) scale(0.9); } 25% { opacity: 1; transform: translateY(-6px) scale(1.06); } 100% { opacity: 0; transform: translateY(-28px) scale(1); } }
+    @keyframes shimmer-sweep { 0% { transform: translateX(-120%); } 100% { transform: translateX(220%); } }
+    @keyframes fortress-halo { 0%, 100% { filter: drop-shadow(0 0 10px rgba(57, 255, 106, 0.45)); } 50% { filter: drop-shadow(0 0 22px rgba(198, 244, 50, 0.85)); } }
+
+    .anim-float-orb { animation: float-orb 3.6s ease-in-out infinite; }
+    .anim-pulse-ring { animation: pulse-ring 3s ease-in-out infinite; }
+    .reveal-heading { animation: clip-reveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .anim-glow-burst { animation: glow-burst 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .anim-ken-burns { animation: ken-burns 20s ease-in-out infinite; will-change: transform; }
+    .anim-radar { animation: radar-spin 2.2s linear infinite; will-change: transform; }
+    .anim-shield-idle { animation: shield-idle-pulse 3s ease-in-out infinite; }
+    .anim-tiny-scan { animation: tiny-scan 2.8s linear infinite; }
+    .anim-shake { animation: micro-shake 0.35s ease-in-out; }
+    .anim-float-gain { animation: float-gain 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .anim-fortress { animation: fortress-halo 2.4s ease-in-out infinite; }
+
+    .scan-flash-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #39FF6A, #C6F432, #39FF6A, transparent);
+      box-shadow: 0 0 18px #39FF6A;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 20;
+    }
+    .scan-flash-active { animation: scan-flash 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Threat card hover tilt & shimmer */
+    .threat-card { transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease; }
+    .threat-card:hover { transform: translateY(-4px) rotateX(2deg) rotateY(-2deg); border-color: #39FF6A; }
+    .threat-card .shimmer-line { position: absolute; top: 0; left: 0; width: 45%; height: 2px; background: linear-gradient(90deg, transparent, #39FF6A, transparent); opacity: 0; pointer-events: none; }
+    .threat-card:hover .shimmer-line { opacity: 1; animation: shimmer-sweep 1s ease-out; }
+
+    /* Shield card hover lift + locking transition */
+    .shield-item { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease, border-color 0.25s ease; }
+    .shield-item:hover { transform: translateY(-4px) scale(1.01); }
+    .shield-locking { transform: scale(0.86); opacity: 0.15; pointer-events: none; }
+
+    /* Step image scroll reveal + fallback animated grid */
+    .step-media-frame { clip-path: inset(0 0 0 0); transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), clip-path 0.75s cubic-bezier(0.16, 1, 0.3, 1); }
+    .step-media-frame.pre-reveal { clip-path: inset(0 0 18% 0); }
+    @keyframes grid-drift { 0% { background-position: 0 0; } 100% { background-position: 32px 32px; } }
+    .fallback-grid-bg {
+      background-image:
+        radial-gradient(circle at 50% 45%, rgba(57, 255, 106, 0.16), transparent 65%),
+        linear-gradient(rgba(57, 255, 106, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(57, 255, 106, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 32px 32px, 32px 32px;
+      animation: grid-drift 12s linear infinite;
+    }
+
+    /* Bastion range slider (Steps 07-09) */
+    .bastion-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 9999px;
+      background: #151E14;
+      border: 1px solid #536152;
+      outline: none;
+      cursor: pointer;
+    }
+    .bastion-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #C6F432;
+      border: 2px solid #050B07;
+      box-shadow: 0 0 12px rgba(57, 255, 106, 0.55);
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bastion-slider::-webkit-slider-thumb:hover { transform: scale(1.15); }
+    .bastion-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #C6F432;
+      border: 2px solid #050B07;
+      box-shadow: 0 0 12px rgba(57, 255, 106, 0.55);
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bastion-slider:focus-visible { outline: 2px solid #39FF6A; outline-offset: 4px; }
+
+    /* Enhancement-layer scroll reveal system (content stays visible if JS fails) */
+    .js-anim-ready .rv-up {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1), transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .js-anim-ready .rv-up.is-visible { opacity: 1; transform: translateY(0); }
+
+    .js-anim-ready .rv-clip {
+      opacity: 0;
+      clip-path: inset(0 0 100% 0);
+      transform: translateY(12px);
+      transition: opacity 780ms cubic-bezier(0.22, 1, 0.36, 1), clip-path 780ms cubic-bezier(0.22, 1, 0.36, 1), transform 780ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .js-anim-ready .rv-clip.is-visible { opacity: 1; clip-path: inset(0 0 0% 0); transform: translateY(0); }
+
+    .js-anim-ready .rv-chip {
+      opacity: 0;
+      transform: translateY(14px) scale(0.97);
+      transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .js-anim-ready .rv-chip.is-visible { opacity: 1; transform: translateY(0) scale(1); }
+
+    .js-anim-ready .rv-svg path,
+    .js-anim-ready .rv-svg rect,
+    .js-anim-ready .rv-svg circle,
+    .js-anim-ready .rv-svg ellipse,
+    .js-anim-ready .rv-svg line {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      transition: stroke-dashoffset 1100ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .js-anim-ready .rv-svg.is-visible path,
+    .js-anim-ready .rv-svg.is-visible rect,
+    .js-anim-ready .rv-svg.is-visible circle,
+    .js-anim-ready .rv-svg.is-visible ellipse,
+    .js-anim-ready .rv-svg.is-visible line {
+      stroke-dashoffset: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anim-float-orb, .anim-pulse-ring, .reveal-heading, .anim-glow-burst,
+      .anim-ken-burns, .anim-radar, .anim-shield-idle, .anim-tiny-scan,
+      .anim-fortress, .scan-flash-active, .fallback-grid-bg { animation: none !important; }
+      .threat-card:hover, .shield-item:hover { transform: none !important; }
+      .step-media-frame.pre-reveal { clip-path: inset(0 0 0 0); }
+      .js-anim-ready .rv-up, .js-anim-ready .rv-clip, .js-anim-ready .rv-chip {
+        opacity: 1 !important; transform: none !important; clip-path: none !important; transition: none !important;
+      }
+      .js-anim-ready .rv-svg path, .js-anim-ready .rv-svg rect, .js-anim-ready .rv-svg circle,
+      .js-anim-ready .rv-svg ellipse, .js-anim-ready .rv-svg line {
+        stroke-dasharray: none !important; stroke-dashoffset: 0 !important; transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body id="top-anchor" class="bg-surface text-on-surface font-body antialiased cyber-grid-bg selection:bg-secondary selection:text-on-secondary overflow-x-hidden">
+
+  <!-- Shared Navigation Shell -->
+  <header class="sticky top-0 z-40 px-page-margin pt-4 pb-2 bg-surface/90 backdrop-blur-sm">
+    <nav aria-label="Primary" class="max-w-[1360px] mx-auto flex items-center justify-between rounded-full border border-outline bg-surface-container-low px-6 py-3">
+      <a href="../home-desktop/HomeDesktop.html" class="flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-primary">
+        <span class="anim-float-orb anim-pulse-ring w-3 h-3 rounded-full bg-primary inline-block"></span>
+        <span class="font-headline text-title-lg tracking-wider text-on-surface uppercase">BASTION</span>
+        <span class="font-label text-label-sm text-primary hidden sm:inline">// TRIGON 2.0</span>
+      </a>
+      <ul class="hidden md:flex items-center gap-8">
+        <li><a href="../home-desktop/HomeDesktop.html" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">Home</a></li>
+        <li><a href="../about-desktop/AboutDesktop.html" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">About</a></li>
+        <li><a href="../agent-desktop/AgentDesktop.html" class="font-label text-label-md uppercase text-secondary border-b-2 border-secondary pb-1">Agent</a></li>
+        <li><a href="../map-desktop/MapDesktop.html" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">Map</a></li>
+        <li><a href="../contact-desktop/ContactDesktop.html" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">Contact</a></li>
+      </ul>
+      <a href="#results" class="inline-flex items-center gap-2 rounded-full bg-secondary text-on-secondary px-5 py-2.5 font-label text-label-md uppercase tracking-wider transition-transform duration-micro hover:scale-105">
+        <span>LIVE APP ↗</span>
+      </a>
+    </nav>
+  </header>
+
+  <!-- Sticky Stepper Progress HUD (Dynamic via IntersectionObserver) -->
+  <div class="sticky top-18 z-30 px-page-margin pb-3">
+    <div class="max-w-[1360px] mx-auto rounded-full border border-outline bg-surface-container-low/95 backdrop-blur-sm px-6 py-3 flex items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-primary anim-pulse-ring"></span>
+        <span class="font-label text-label-sm text-primary">SENTRY ADVISOR // VERTICAL STEPPER</span>
+      </div>
+      <div class="flex-1 max-w-md h-2 rounded-full bg-surface-container border border-outline-variant overflow-hidden">
+        <div id="hud-progress-fill" class="h-full bg-primary rounded-full transition-all duration-reveal" style="width: 100%;"></div>
+      </div>
+      <span id="hud-step-label" class="font-label text-label-md text-secondary tabular-nums">STEP 01 / 10</span>
+    </div>
+  </div>
+
+  <main class="max-w-[1360px] mx-auto px-page-margin pb-32">
+
+    <!-- STEP 01 / 05 -->
+    <section id="step-1" data-step="1" class="step-block py-12 lg:py-16 border-b border-outline-variant opacity-55 hover:opacity-100 transition-opacity duration-micro">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div class="lg:col-span-7 order-2 lg:order-1">
+          <div class="flex items-center gap-3">
+            <span class="font-label text-label-md text-primary uppercase">STEP 01 / 10</span>
+            <span class="step-check-badge inline-flex items-center gap-1 rounded-full bg-primary/15 border border-primary/50 px-2.5 py-0.5 font-label text-label-sm text-primary" data-check="role">✓ LOCKED</span>
+          </div>
+          <h1 class="font-headline text-display-lg uppercase text-on-surface mt-2 mb-2 reveal-heading">
+            WHO ARE <span class="font-accent italic text-secondary">YOU</span><span class="text-primary">.</span>
+          </h1>
+          <p class="font-body text-body-md text-on-surface-container mb-6">No jargon. Pick the role that best describes your day-to-day access.</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" data-group="role">
+            <button type="button" data-val="Employee" class="step-opt truncate rounded-md border border-primary bg-surface-container text-primary px-4 py-4 font-title text-title-md text-left ring-1 ring-primary focus-visible:outline-2 focus-visible:outline-primary">✓ Employee</button>
+            <button type="button" data-val="Admin" class="step-opt truncate rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-4 font-title text-title-md text-left hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">Admin</button>
+            <button type="button" data-val="External User" class="step-opt truncate rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-4 font-title text-title-md text-left hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">External User</button>
+            <button type="button" data-val="Contractor" class="step-opt truncate rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-4 font-title text-title-md text-left hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">Contractor</button>
+          </div>
+          <div class="mt-4 inline-flex items-center rounded-sm border border-primary bg-surface-container-low px-3 py-1 font-label text-label-sm text-primary" data-lock="role">
+            [LOCKED] ROLE = EMPLOYEE
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 order-1 lg:order-2 lg:sticky lg:top-36">
+          <div class="step-media-frame corner-bracket relative h-44 lg:h-[420px] rounded-lg border border-primary/40 bg-surface-container-low overflow-hidden">
+            <img src="/assets/download_11_bd2dac.jpeg" alt="Cyber-green glowing energy portrait representing operator role identity" loading="lazy" width="1200" height="1500" class="w-full h-full object-cover object-top anim-ken-burns cyber-green-img opacity-90" onerror="this.style.display=&#39;none&#39;; this.nextElementSibling.classList.remove(&#39;hidden&#39;);">
+            <div class="hidden fallback-grid-bg absolute inset-0 flex items-center justify-center p-6">
+              <span class="absolute top-12 right-4 font-label text-label-sm text-primary bg-surface/70 px-2 py-0.5 rounded-xs tracking-widest">// OP_TERM_01</span>
+              <span class="absolute bottom-14 left-4 font-label text-label-sm text-secondary bg-surface/70 px-2 py-0.5 rounded-xs">ACCESS_NODE::AUTH</span>
+              <svg viewBox="0 0 240 200" class="w-56 h-48 anim-pulse-ring" fill="none" stroke="#39FF6A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="28" y="34" width="54" height="38" rx="3" stroke-opacity="0.7"></rect>
+                <rect x="92" y="24" width="60" height="44" rx="3"></rect>
+                <rect x="162" y="34" width="50" height="38" rx="3" stroke-opacity="0.7"></rect>
+                <path d="M36 46h28M36 54h18M102 38h38M102 48h26M170 46h26" stroke="#C6F432" stroke-opacity="0.75"></path>
+                <path d="M84 168c0-26 16-44 36-44s36 18 36 44" stroke-width="2"></path>
+                <path d="M100 104c0-14 9-24 20-24s20 10 20 24c0 11-9 20-20 20s-20-9-20-20z" stroke-width="2"></path>
+                <path d="M92 126l28-14 28 14" stroke-opacity="0.6"></path>
+                <line x1="20" y1="168" x2="220" y2="168" stroke-opacity="0.5"></line>
+              </svg>
+            </div>
+            <div class="absolute inset-0 scanline-overlay pointer-events-none"></div>
+            <div class="absolute inset-0 film-grain pointer-events-none"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/35 to-transparent pointer-events-none"></div>
+            <div class="scan-flash-bar" data-flash="role"></div>
+            <div class="absolute top-3 left-3 rounded-sm bg-surface/85 border border-primary/40 px-2.5 py-1 font-label text-label-sm text-primary">[IMG // 01 ROLE]</div>
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="rounded-sm bg-surface/90 border border-primary px-2.5 py-1 font-label text-label-sm text-secondary" data-img-chip="role">[LOCKED] ROLE = EMPLOYEE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 02 / 05 -->
+    <section id="step-2" data-step="2" class="step-block py-12 lg:py-16 border-b border-outline-variant opacity-55 hover:opacity-100 transition-opacity duration-micro">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div class="lg:col-span-7 order-2 lg:order-1">
+          <div class="flex items-center gap-3">
+            <span class="font-label text-label-md text-primary uppercase">STEP 02 / 10</span>
+            <span class="step-check-badge inline-flex items-center gap-1 rounded-full bg-primary/15 border border-primary/50 px-2.5 py-0.5 font-label text-label-sm text-primary" data-check="industry">✓ LOCKED</span>
+          </div>
+          <h2 class="font-headline text-display-lg uppercase text-on-surface mt-2 mb-2">
+            WHAT&#39;S YOUR <span class="font-accent italic text-secondary">FIELD</span><span class="text-primary">.</span>
+          </h2>
+          <p class="font-body text-body-md text-on-surface-container mb-6">Pick the industry closest to your school, team, or business.</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" data-group="industry">
+            <button type="button" data-val="Education" class="step-opt truncate rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-4 font-title text-title-md text-left hover:border-primary">Education</button>
+            <button type="button" data-val="Government" class="step-opt truncate rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-4 font-title text-title-md text-left hover:border-primary">Government</button>
+            <button type="button" data-val="Manufacturing" class="step-opt truncate rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-4 font-title text-title-md text-left hover:border-primary">Manufacturing</button>
+            <button type="button" data-val="Retail" class="step-opt truncate rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-4 font-title text-title-md text-left hover:border-primary">Retail</button>
+            <button type="button" data-val="Energy" class="step-opt truncate rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-4 font-title text-title-md text-left hover:border-primary">Energy</button>
+            <button type="button" data-val="Finance" class="step-opt truncate rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-4 font-title text-title-md text-left hover:border-primary">Finance</button>
+            <button type="button" data-val="Healthcare" class="step-opt truncate rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-4 font-title text-title-md text-left hover:border-primary">Healthcare</button>
+            <button type="button" data-val="Technology" class="step-opt truncate rounded-md border border-primary bg-surface-container text-primary px-4 py-4 font-title text-title-md text-left ring-1 ring-primary">✓ Technology</button>
+          </div>
+          <div class="mt-4 inline-flex items-center rounded-sm border border-primary bg-surface-container-low px-3 py-1 font-label text-label-sm text-primary" data-lock="industry">
+            [LOCKED] INDUSTRY = TECHNOLOGY
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 order-1 lg:order-2 lg:sticky lg:top-36">
+          <div class="step-media-frame corner-bracket relative h-44 lg:h-[420px] rounded-lg bg-surface overflow-hidden">
+            <img src="/assets/download_12_c7ad93.jpeg" alt="Rainy cyberpunk city street recolored in glowing cyber green telemetry displays" loading="lazy" width="1200" height="1500" class="w-full h-full object-cover anim-ken-burns cyber-green-img opacity-90" style="-webkit-mask-image: radial-gradient(ellipse 86% 86% at 50% 50%, black 52%, transparent 100%); mask-image: radial-gradient(ellipse 86% 86% at 50% 50%, black 52%, transparent 100%);" onerror="this.style.display=&#39;none&#39;; this.nextElementSibling.classList.remove(&#39;hidden&#39;);">
+            <div class="hidden fallback-grid-bg absolute inset-0 flex items-center justify-center p-6">
+              <span class="absolute top-12 right-4 font-label text-label-sm text-primary bg-surface/70 px-2 py-0.5 rounded-xs tracking-widest">// SECTOR_GRID</span>
+              <span class="absolute bottom-14 left-4 font-label text-label-sm text-secondary bg-surface/70 px-2 py-0.5 rounded-xs">TELEMETRY::LINKED</span>
+              <svg viewBox="0 0 240 200" class="w-56 h-48 anim-pulse-ring" fill="none" stroke="#39FF6A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M35 140l45-55 55 25 45-60 25 70" stroke="#C6F432" stroke-dasharray="4 4"></path>
+                <path d="M40 60l95 50 65-20" stroke-opacity="0.55"></path>
+                <rect x="24" y="128" width="24" height="32" rx="2"></rect>
+                <rect x="68" y="68" width="26" height="34" rx="2"></rect>
+                <rect x="122" y="96" width="28" height="34" rx="2"></rect>
+                <rect x="168" y="34" width="26" height="36" rx="2"></rect>
+                <rect x="186" y="108" width="26" height="34" rx="2"></rect>
+                <circle cx="36" cy="140" r="4" fill="#39FF6A"></circle>
+                <circle cx="80" cy="85" r="4" fill="#C6F432"></circle>
+                <circle cx="135" cy="110" r="4" fill="#39FF6A"></circle>
+                <circle cx="180" cy="50" r="4" fill="#C6F432"></circle>
+                <circle cx="205" cy="120" r="4" fill="#39FF6A"></circle>
+              </svg>
+            </div>
+            <div class="absolute inset-0 scanline-overlay pointer-events-none"></div>
+            <div class="absolute inset-0 film-grain pointer-events-none"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-surface/80 via-transparent to-surface/60 pointer-events-none"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/25 to-surface/50 pointer-events-none"></div>
+            <div class="scan-flash-bar" data-flash="industry"></div>
+            <div class="absolute top-3 left-3 rounded-sm bg-surface/85 border border-primary/40 px-2.5 py-1 font-label text-label-sm text-primary">[IMG // 02 FIELD]</div>
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="rounded-sm bg-surface/90 border border-primary px-2.5 py-1 font-label text-label-sm text-secondary" data-img-chip="industry">[LOCKED] INDUSTRY = TECHNOLOGY</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 03 / 05 -->
+    <section id="step-3" data-step="3" class="step-block py-12 lg:py-16 border-b border-outline-variant opacity-55 hover:opacity-100 transition-opacity duration-micro">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div class="lg:col-span-7 order-2 lg:order-1">
+          <div class="flex items-center gap-3">
+            <span class="font-label text-label-md text-primary uppercase">STEP 03 / 10</span>
+            <span class="step-check-badge inline-flex items-center gap-1 rounded-full bg-primary/15 border border-primary/50 px-2.5 py-0.5 font-label text-label-sm text-primary" data-check="target">✓ LOCKED</span>
+          </div>
+          <h2 class="font-headline text-display-lg uppercase text-on-surface mt-2 mb-2">
+            WHAT ARE WE <span class="font-accent italic text-secondary">PROTECTING</span><span class="text-primary">.</span>
+          </h2>
+          <p class="font-body text-body-md text-on-surface-container mb-6">Choose the main digital asset you want to keep safe first.</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" data-group="target">
+            <button type="button" data-val="User Account" class="step-opt rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-4 flex items-center gap-3 font-title text-title-md hover:border-primary"><span class="material-symbols-outlined text-primary">person</span><span>User Account</span></button>
+            <button type="button" data-val="Email Server" class="step-opt rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-4 flex items-center gap-3 font-title text-title-md hover:border-primary"><span class="material-symbols-outlined text-primary">mail</span><span>Email Server</span></button>
+            <button type="button" data-val="Cloud Service" class="step-opt rounded-md border border-primary bg-surface-container text-primary px-4 py-4 flex items-center gap-3 font-title text-title-md ring-1 ring-primary"><span class="material-symbols-outlined text-primary">cloud</span><span>✓ Cloud Service</span></button>
+            <button type="button" data-val="Web Server" class="step-opt rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-4 flex items-center gap-3 font-title text-title-md hover:border-primary"><span class="material-symbols-outlined text-primary">language</span><span>Web Server</span></button>
+            <button type="button" data-val="Database" class="step-opt rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-4 flex items-center gap-3 font-title text-title-md hover:border-primary"><span class="material-symbols-outlined text-primary">database</span><span>Database</span></button>
+            <button type="button" data-val="Network Switch" class="step-opt rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-4 flex items-center gap-3 font-title text-title-md hover:border-primary"><span class="material-symbols-outlined text-primary">router</span><span>Network Switch</span></button>
+            <button type="button" data-val="IoT Device" class="step-opt rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-4 flex items-center gap-3 font-title text-title-md hover:border-primary"><span class="material-symbols-outlined text-primary">sensors</span><span>IoT Device</span></button>
+            <button type="button" data-val="API" class="step-opt rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-4 flex items-center gap-3 font-title text-title-md hover:border-primary"><span class="material-symbols-outlined text-primary">api</span><span>API</span></button>
+          </div>
+          <div class="mt-4 inline-flex items-center rounded-sm border border-primary bg-surface-container-low px-3 py-1 font-label text-label-sm text-primary" data-lock="target">
+            [LOCKED] TARGET = CLOUD SERVICE
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 order-1 lg:order-2 lg:sticky lg:top-36">
+          <div class="step-media-frame corner-bracket relative h-44 lg:h-[420px] rounded-lg bg-surface overflow-hidden">
+            <img src="/assets/sticker_png_archive_a56bdf.jpeg" alt="Holographic neon green and lime winged shield emblem floating over a dark cyber grid" loading="lazy" width="1200" height="1500" class="w-full h-full object-cover anim-ken-burns cyber-green-img opacity-95 transition-opacity duration-300" style="-webkit-mask-image: radial-gradient(ellipse 86% 86% at 50% 50%, black 52%, transparent 100%); mask-image: radial-gradient(ellipse 86% 86% at 50% 50%, black 52%, transparent 100%);" onerror="this.style.display=&#39;none&#39;; this.nextElementSibling.classList.remove(&#39;hidden&#39;);">
+            <div class="hidden fallback-grid-bg absolute inset-0 flex items-center justify-center p-6">
+              <span class="absolute top-12 right-4 font-label text-label-sm text-primary bg-surface/70 px-2 py-0.5 rounded-xs tracking-widest">// RACK_VAULT</span>
+              <span class="absolute bottom-14 left-4 font-label text-label-sm text-secondary bg-surface/70 px-2 py-0.5 rounded-xs">HOLO_SHIELD::ON</span>
+              <svg viewBox="0 0 240 200" class="w-56 h-48 anim-pulse-ring" fill="none" stroke="#39FF6A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="26" y="32" width="38" height="130" rx="3" stroke-opacity="0.65"></rect>
+                <rect x="176" y="32" width="38" height="130" rx="3" stroke-opacity="0.65"></rect>
+                <path d="M34 52h22M34 72h22M34 92h22M184 52h22M184 72h22M184 92h22" stroke="#C6F432" stroke-opacity="0.7"></path>
+                <path d="M120 42l40 16v38c0 28-17 50-40 62-23-12-40-34-40-62V58l40-16z" stroke-width="2"></path>
+                <path d="M107 98l9 9 18-18" stroke="#C6F432" stroke-width="2"></path>
+              </svg>
+            </div>
+            <div class="absolute inset-0 scanline-overlay pointer-events-none"></div>
+            <div class="absolute inset-0 film-grain pointer-events-none"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-surface/75 via-transparent to-surface/60 pointer-events-none"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/20 to-surface/50 pointer-events-none"></div>
+            <div class="scan-flash-bar" data-flash="target"></div>
+            <div class="absolute top-3 left-3 rounded-sm bg-surface/85 border border-primary/40 px-2.5 py-1 font-label text-label-sm text-primary">[IMG // 03 PROTECT]</div>
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="rounded-sm bg-surface/90 border border-primary px-2.5 py-1 font-label text-label-sm text-secondary" data-img-chip="target">[LOCKED] TARGET = CLOUD SERVICE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 04 / 05 -->
+    <section id="step-4" data-step="4" class="step-block py-12 lg:py-16 border-b border-outline-variant opacity-55 hover:opacity-100 transition-opacity duration-micro">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div class="lg:col-span-7 order-2 lg:order-1">
+          <div class="flex items-center gap-3">
+            <span class="font-label text-label-md text-primary uppercase">STEP 04 / 10</span>
+            <span class="step-check-badge inline-flex items-center gap-1 rounded-full bg-primary/15 border border-primary/50 px-2.5 py-0.5 font-label text-label-sm text-primary" data-check="location">✓ LOCKED</span>
+          </div>
+          <h2 class="font-headline text-display-lg uppercase text-on-surface mt-2 mb-2">
+            WHERE ARE <span class="font-accent italic text-secondary">YOU</span><span class="text-primary">.</span>
+          </h2>
+          <p class="font-body text-body-md text-on-surface-container mb-6">Regional threat patterns help SENTRY calibrate your baseline.</p>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3" data-group="location">
+            <button type="button" data-val="India" class="step-opt rounded-md border border-primary bg-surface-container text-primary px-4 py-3.5 font-title text-title-md text-left ring-1 ring-primary">✓ India</button>
+            <button type="button" data-val="USA" class="step-opt rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-3.5 font-title text-title-md text-left hover:border-primary">USA</button>
+            <button type="button" data-val="UK" class="step-opt rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-3.5 font-title text-title-md text-left hover:border-primary">UK</button>
+            <button type="button" data-val="Canada" class="step-opt rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-3.5 font-title text-title-md text-left hover:border-primary">Canada</button>
+            <button type="button" data-val="Germany" class="step-opt rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-3.5 font-title text-title-md text-left hover:border-primary">Germany</button>
+            <button type="button" data-val="France" class="step-opt rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-3.5 font-title text-title-md text-left hover:border-primary">France</button>
+            <button type="button" data-val="Australia" class="step-opt rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-3.5 font-title text-title-md text-left hover:border-primary">Australia</button>
+            <button type="button" data-val="Brazil" class="step-opt rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-3.5 font-title text-title-md text-left hover:border-primary">Brazil</button>
+            <button type="button" data-val="China" class="step-opt rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-3.5 font-title text-title-md text-left hover:border-primary">China</button>
+            <button type="button" data-val="Russia" class="step-opt rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-3.5 font-title text-title-md text-left hover:border-primary">Russia</button>
+          </div>
+          <div class="mt-4 inline-flex items-center rounded-sm border border-primary bg-surface-container-low px-3 py-1 font-label text-label-sm text-primary" data-lock="location">
+            [LOCKED] LOCATION = INDIA
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 order-1 lg:order-2 lg:sticky lg:top-36">
+          <div class="step-media-frame corner-bracket relative h-44 lg:h-[420px] rounded-lg bg-surface overflow-hidden">
+            <img src="/assets/download_13_a2a144.jpeg" alt="Stylized cyber-green planet with glowing acid-lime clouds floating in deep forest-black space" loading="lazy" width="1200" height="1500" class="w-full h-full object-cover anim-ken-burns cyber-green-img opacity-95" style="-webkit-mask-image: radial-gradient(ellipse 86% 86% at 50% 50%, black 52%, transparent 100%); mask-image: radial-gradient(ellipse 86% 86% at 50% 50%, black 52%, transparent 100%);" onerror="this.style.display=&#39;none&#39;; this.nextElementSibling.classList.remove(&#39;hidden&#39;);">
+            <div class="hidden fallback-grid-bg absolute inset-0 flex items-center justify-center p-6">
+              <span class="absolute top-12 right-4 font-label text-label-sm text-primary bg-surface/70 px-2 py-0.5 rounded-xs tracking-widest">// GEO_VECTOR</span>
+              <span class="absolute bottom-14 left-4 font-label text-label-sm text-secondary bg-surface/70 px-2 py-0.5 rounded-xs">ARC::IN_REGION</span>
+              <svg viewBox="0 0 240 200" class="w-56 h-48 anim-pulse-ring" fill="none" stroke="#39FF6A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="120" cy="100" r="64" stroke-width="1.8"></circle>
+                <ellipse cx="120" cy="100" rx="30" ry="64" stroke-opacity="0.55"></ellipse>
+                <ellipse cx="120" cy="100" rx="64" ry="26" stroke-opacity="0.55"></ellipse>
+                <path d="M62 76c35-22 86-16 108 18" stroke="#C6F432" stroke-width="1.8" stroke-dasharray="4 3"></path>
+                <path d="M84 134c24-28 56-38 82-22" stroke="#C6F432" stroke-opacity="0.8"></path>
+                <circle cx="146" cy="98" r="6" fill="#39FF6A" fill-opacity="0.35" stroke="#C6F432" stroke-width="2"></circle>
+                <circle cx="146" cy="98" r="2.5" fill="#C6F432"></circle>
+              </svg>
+            </div>
+            <div class="absolute inset-0 scanline-overlay pointer-events-none"></div>
+            <div class="absolute inset-0 film-grain pointer-events-none"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-surface/75 via-transparent to-surface/60 pointer-events-none"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/20 to-surface/50 pointer-events-none"></div>
+            <div class="scan-flash-bar" data-flash="location"></div>
+            <div class="absolute top-3 left-3 rounded-sm bg-surface/85 border border-primary/40 px-2.5 py-1 font-label text-label-sm text-primary">[IMG // 04 LOCATION]</div>
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="rounded-sm bg-surface/90 border border-primary px-2.5 py-1 font-label text-label-sm text-secondary" data-img-chip="location">[LOCKED] LOCATION = INDIA</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 05 / 05 -->
+    <section id="step-5" data-step="5" class="step-block py-12 lg:py-16 border-b border-outline-variant">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div class="lg:col-span-7 order-2 lg:order-1">
+          <div class="flex items-center gap-3">
+            <span class="font-label text-label-md text-primary uppercase">STEP 05 / 10</span>
+            <span class="step-check-badge inline-flex items-center gap-1 rounded-full bg-primary/15 border border-primary/50 px-2.5 py-0.5 font-label text-label-sm text-primary" data-check="tool">✓ LOCKED</span>
+          </div>
+          <h2 class="font-headline text-display-lg uppercase text-on-surface mt-2 mb-2">
+            WHAT&#39;S YOUR MAIN <span class="font-accent italic text-secondary">SHIELD</span> NOW<span class="text-primary">.</span>
+          </h2>
+          <p class="font-body text-body-md text-on-surface-container mb-6">Pick the primary security tool you already rely on today.</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" data-group="tool">
+            <button type="button" data-val="Antivirus" class="step-opt rounded-md border border-primary bg-surface-container text-primary px-5 py-4 font-title text-title-md text-left ring-1 ring-primary">✓ Antivirus</button>
+            <button type="button" data-val="Firewall" class="step-opt rounded-md border border-outline bg-surface-container-low text-on-surface px-5 py-4 font-title text-title-md text-left hover:border-primary">Firewall</button>
+            <button type="button" data-val="VPN" class="step-opt rounded-md border border-outline bg-surface-container-low text-on-surface px-5 py-4 font-title text-title-md text-left hover:border-primary">VPN</button>
+            <button type="button" data-val="MFA" class="step-opt rounded-md border border-outline bg-surface-container-low text-on-surface px-5 py-4 font-title text-title-md text-left hover:border-primary">MFA</button>
+            <button type="button" data-val="IDS" class="step-opt rounded-md border border-outline bg-surface-container-low text-on-surface px-5 py-4 font-title text-title-md text-left hover:border-primary">IDS</button>
+            <button type="button" data-val="SIEM" class="step-opt rounded-md border border-outline bg-surface-container-low text-on-surface px-5 py-4 font-title text-title-md text-left hover:border-primary">SIEM</button>
+            <button type="button" data-val="WAF" class="step-opt rounded-md border border-outline bg-surface-container-low text-on-surface px-5 py-4 font-title text-title-md text-left hover:border-primary">WAF</button>
+            <button type="button" data-val="Endpoint Detection" class="step-opt rounded-md border border-outline bg-surface-container-low text-on-surface px-5 py-4 font-title text-title-md text-left hover:border-primary">Endpoint Detection</button>
+          </div>
+          <div class="mt-4 inline-flex items-center rounded-sm border border-primary bg-surface-container-low px-3 py-1 font-label text-label-sm text-primary" data-lock="tool">
+            [LOCKED] TOOL = ANTIVIRUS
+          </div>
+
+          <div class="mt-10 flex flex-col items-start gap-3">
+            <button type="button" id="run-diag-btn" class="inline-flex items-center gap-3 rounded-full bg-secondary text-on-secondary px-10 py-4 font-label text-label-lg uppercase tracking-wider transition-transform duration-micro hover:scale-105 disabled:opacity-45 disabled:cursor-not-allowed">
+              <span>RUN DIAGNOSIS ↗</span>
+            </button>
+            <span id="run-diag-hint" hidden class="font-label text-label-sm text-tertiary">Complete all 5 steps above to run diagnosis.</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 order-1 lg:order-2 lg:sticky lg:top-36">
+          <div class="step-media-frame corner-bracket relative h-44 lg:h-[420px] rounded-lg bg-surface overflow-hidden">
+            <img src="/assets/image_385b4c.png" alt="Glowing cyber-green and acid-lime 3D firewall brick barrier with rising plasma flames on deep forest-black" width="1200" height="1500" class="w-full h-full object-cover anim-ken-burns cyber-green-img opacity-95" style="-webkit-mask-image: radial-gradient(ellipse 86% 86% at 50% 50%, black 52%, transparent 100%); mask-image: radial-gradient(ellipse 86% 86% at 50% 50%, black 52%, transparent 100%);" onerror="this.style.display=&#39;none&#39;; this.nextElementSibling.classList.remove(&#39;hidden&#39;);">
+            <div class="hidden fallback-grid-bg absolute inset-0 flex items-center justify-center p-6">
+              <span class="absolute top-12 right-4 font-label text-label-sm text-primary bg-surface/70 px-2 py-0.5 rounded-xs tracking-widest">// SHIELD_KEY</span>
+              <span class="absolute bottom-14 left-4 font-label text-label-sm text-secondary bg-surface/70 px-2 py-0.5 rounded-xs">CONSOLE::ARMED</span>
+              <svg viewBox="0 0 240 200" class="w-56 h-48 anim-pulse-ring" fill="none" stroke="#39FF6A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="34" y="40" width="172" height="112" rx="8" stroke-opacity="0.65"></rect>
+                <rect x="50" y="58" width="44" height="22" rx="11"></rect>
+                <circle cx="83" cy="69" r="7" fill="#C6F432"></circle>
+                <rect x="50" y="94" width="44" height="22" rx="11" stroke-opacity="0.6"></rect>
+                <circle cx="61" cy="105" r="7" fill="#39FF6A"></circle>
+                <path d="M148 56l28 11v24c0 18-12 33-28 41-16-8-28-23-28-41V67l28-11z" stroke-width="2"></path>
+                <circle cx="148" cy="88" r="7" stroke="#C6F432"></circle>
+                <path d="M148 95v16" stroke="#C6F432" stroke-width="2"></path>
+              </svg>
+            </div>
+            <div class="absolute inset-0 scanline-overlay pointer-events-none"></div>
+            <div class="absolute inset-0 film-grain pointer-events-none"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-surface/75 via-transparent to-surface/60 pointer-events-none"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/20 to-surface/50 pointer-events-none"></div>
+            <div class="scan-flash-bar" data-flash="tool"></div>
+            <div class="absolute top-3 left-3 rounded-sm bg-surface/85 border border-primary/40 px-2.5 py-1 font-label text-label-sm text-primary">[IMG // 05 TOOL]</div>
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="rounded-sm bg-surface/90 border border-primary px-2.5 py-1 font-label text-label-sm text-secondary" data-img-chip="tool">[LOCKED] TOOL = ANTIVIRUS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADVANCED OPTIONAL DIVIDER -->
+    <div id="advanced-divider" class="mt-8 rounded-lg border border-outline bg-surface-container-low p-5 flex flex-wrap items-center justify-between gap-4 rv-up">
+      <div>
+        <span class="font-label text-label-sm text-secondary uppercase">[ADVANCED // OPTIONAL — STEPS 06 TO 10]</span>
+        <p class="font-body text-body-md text-on-surface-container mt-1">
+          Advanced fields use dataset defaults if skipped. The dataset is synthetic, so these fields barely move the baseline risk.
+        </p>
+      </div>
+      <a href="#results" class="rounded-full border border-outline bg-surface-container px-4 py-2 font-label text-label-sm text-on-surface hover:border-primary hover:text-primary transition-colors">
+        SKIP TO RESULTS ↓
+      </a>
+    </div>
+
+    <!-- STEP 06 / 10 — MITIGATION METHOD -->
+    <section id="step-6" data-step="6" class="step-block py-12 lg:py-16 border-b border-outline-variant opacity-80 hover:opacity-100 transition-opacity duration-micro">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div class="lg:col-span-7 order-2 lg:order-1">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="font-label text-label-md text-primary uppercase">STEP 06 / 10</span>
+            <span class="rounded-full border border-outline bg-surface-container px-2.5 py-0.5 font-label text-label-sm text-on-surface-container uppercase">ADVANCED (OPTIONAL)</span>
+            <span class="step-check-badge inline-flex items-center gap-1 rounded-full bg-primary/15 border border-primary/50 px-2.5 py-0.5 font-label text-label-sm text-primary" data-check="mitigation">✓ DEFAULT</span>
+          </div>
+          <h2 class="font-headline text-display-lg uppercase text-on-surface mt-2 mb-2 rv-clip">
+            HOW DO YOU <span class="font-accent italic text-secondary">MITIGATE</span><span class="text-primary">.</span>
+          </h2>
+          <p class="font-body text-body-md text-on-surface-container mb-6">Pick the mitigation method from the dataset. Defaults to <span class="text-secondary">Patch</span> if untouched.</p>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4" data-group="mitigation">
+            <button type="button" data-val="Block IP" class="step-opt truncate rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-4 font-title text-title-md text-left hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">Block IP</button>
+            <button type="button" data-val="Containment" class="step-opt truncate rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-4 font-title text-title-md text-left hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">Containment</button>
+            <button type="button" data-val="Patch" class="step-opt truncate rounded-md border border-primary bg-surface-container text-primary px-4 py-4 font-title text-title-md text-left ring-1 ring-primary focus-visible:outline-2 focus-visible:outline-primary">✓ Patch</button>
+            <button type="button" data-val="Quarantine" class="step-opt truncate rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-4 font-title text-title-md text-left hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">Quarantine</button>
+            <button type="button" data-val="Reset Credentials" class="step-opt truncate rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-4 font-title text-title-md text-left hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">Reset Credentials</button>
+          </div>
+          <div class="mt-4 inline-flex items-center rounded-sm border border-primary bg-surface-container-low px-3 py-1 font-label text-label-sm text-primary" data-lock="mitigation">
+            [LOCKED] MITIGATION = PATCH
+          </div>
+        </div>
+        <div class="lg:col-span-5 order-1 lg:order-2 lg:sticky lg:top-36">
+          <div class="step-media-frame corner-bracket relative h-44 lg:h-[320px] rounded-lg border border-primary/40 bg-surface-container-low overflow-hidden">
+            <div class="fallback-grid-bg absolute inset-0 flex items-center justify-center p-6">
+              <span class="absolute top-12 right-4 font-label text-label-sm text-primary bg-surface/70 px-2 py-0.5 rounded-xs tracking-widest">// RESPONSE_PLAYBOOK</span>
+              <span class="absolute bottom-14 left-4 font-label text-label-sm text-secondary bg-surface/70 px-2 py-0.5 rounded-xs">CONTAIN::READY</span>
+              <svg viewBox="0 0 240 200" class="w-48 h-40 rv-svg anim-pulse-ring" fill="none" stroke="#39FF6A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M120 30l56 22v42c0 36-24 64-56 76-32-12-56-40-56-76V52l56-22z"></path>
+                <path d="M96 102l18 18 34-36" stroke="#C6F432" stroke-width="2.2"></path>
+                <line x1="32" y1="100" x2="54" y2="100" stroke-opacity="0.5"></line>
+                <line x1="186" y1="100" x2="208" y2="100" stroke-opacity="0.5"></line>
+              </svg>
+            </div>
+            <div class="absolute inset-0 scanline-overlay pointer-events-none"></div>
+            <div class="absolute inset-0 film-grain pointer-events-none"></div>
+            <div class="scan-flash-bar" data-flash="mitigation"></div>
+            <div class="absolute top-3 left-3 rounded-sm bg-surface/85 border border-primary/40 px-2.5 py-1 font-label text-label-sm text-primary">[IMG // 06 MITIGATION]</div>
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="rounded-sm bg-surface/90 border border-primary px-2.5 py-1 font-label text-label-sm text-secondary" data-img-chip="mitigation">[LOCKED] MITIGATION = PATCH</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 07 / 10 — ATTACK SEVERITY -->
+    <section id="step-7" data-step="7" class="step-block py-12 lg:py-16 border-b border-outline-variant opacity-80 hover:opacity-100 transition-opacity duration-micro">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div class="lg:col-span-7 order-2 lg:order-1">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="font-label text-label-md text-primary uppercase">STEP 07 / 10</span>
+            <span class="rounded-full border border-outline bg-surface-container px-2.5 py-0.5 font-label text-label-sm text-on-surface-container uppercase">ADVANCED (OPTIONAL)</span>
+            <span class="step-check-badge inline-flex items-center gap-1 rounded-full bg-primary/15 border border-primary/50 px-2.5 py-0.5 font-label text-label-sm text-primary" data-check="severity">✓ DEFAULT</span>
+          </div>
+          <h2 class="font-headline text-display-lg uppercase text-on-surface mt-2 mb-2 rv-clip">
+            ATTACK <span class="font-accent italic text-secondary">SEVERITY</span><span class="text-primary">.</span>
+          </h2>
+          <p class="font-body text-body-md text-on-surface-container mb-6">Dataset range: 1 (low) to 10 (critical). Default median is <span class="text-secondary">5</span>.</p>
+          <div class="rounded-md border border-outline bg-surface-container-low p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-on-surface-container uppercase">SEVERITY LEVEL</span>
+              <span id="severity-val-display" class="font-headline text-headline-lg text-secondary tabular-nums">5 / 10</span>
+            </div>
+            <input type="range" id="slider-severity" min="1" max="10" step="1" value="5" aria-label="Attack severity 1 to 10" class="bastion-slider">
+            <div class="grid grid-cols-5 sm:grid-cols-10 gap-2" data-seg="severity">
+              <button type="button" data-val="1" class="seg-opt rounded-sm border border-outline bg-surface px-2 py-1.5 font-label text-label-sm text-on-surface hover:border-primary">1</button>
+              <button type="button" data-val="2" class="seg-opt rounded-sm border border-outline bg-surface px-2 py-1.5 font-label text-label-sm text-on-surface hover:border-primary">2</button>
+              <button type="button" data-val="3" class="seg-opt rounded-sm border border-outline bg-surface px-2 py-1.5 font-label text-label-sm text-on-surface hover:border-primary">3</button>
+              <button type="button" data-val="4" class="seg-opt rounded-sm border border-outline bg-surface px-2 py-1.5 font-label text-label-sm text-on-surface hover:border-primary">4</button>
+              <button type="button" data-val="5" class="seg-opt rounded-sm border border-primary bg-surface-container px-2 py-1.5 font-label text-label-sm text-primary ring-1 ring-primary">5</button>
+              <button type="button" data-val="6" class="seg-opt rounded-sm border border-outline bg-surface px-2 py-1.5 font-label text-label-sm text-on-surface hover:border-primary">6</button>
+              <button type="button" data-val="7" class="seg-opt rounded-sm border border-outline bg-surface px-2 py-1.5 font-label text-label-sm text-on-surface hover:border-primary">7</button>
+              <button type="button" data-val="8" class="seg-opt rounded-sm border border-outline bg-surface px-2 py-1.5 font-label text-label-sm text-on-surface hover:border-primary">8</button>
+              <button type="button" data-val="9" class="seg-opt rounded-sm border border-outline bg-surface px-2 py-1.5 font-label text-label-sm text-on-surface hover:border-primary">9</button>
+              <button type="button" data-val="10" class="seg-opt rounded-sm border border-outline bg-surface px-2 py-1.5 font-label text-label-sm text-on-surface hover:border-primary">10</button>
+            </div>
+          </div>
+          <div class="mt-4 inline-flex items-center rounded-sm border border-primary bg-surface-container-low px-3 py-1 font-label text-label-sm text-primary" data-lock="severity">
+            [LOCKED] SEVERITY = 5 / 10
+          </div>
+        </div>
+        <div class="lg:col-span-5 order-1 lg:order-2 lg:sticky lg:top-36">
+          <div class="step-media-frame corner-bracket relative h-44 lg:h-[320px] rounded-lg border border-primary/40 bg-surface-container-low overflow-hidden">
+            <div class="fallback-grid-bg absolute inset-0 flex items-center justify-center p-6">
+              <span class="absolute top-12 right-4 font-label text-label-sm text-primary bg-surface/70 px-2 py-0.5 rounded-xs tracking-widest">// THREAT_SCALE</span>
+              <span class="absolute bottom-14 left-4 font-label text-label-sm text-secondary bg-surface/70 px-2 py-0.5 rounded-xs">RANGE::1..10</span>
+              <svg viewBox="0 0 240 200" class="w-48 h-40 rv-svg anim-pulse-ring" fill="none" stroke="#39FF6A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M40 140 A80 80 0 0 1 200 140" stroke-opacity="0.6"></path>
+                <path d="M60 140 A60 60 0 0 1 180 140" stroke="#C6F432" stroke-dasharray="5 5"></path>
+                <line x1="120" y1="140" x2="120" y2="70" stroke="#C6F432" stroke-width="2.4"></line>
+                <circle cx="120" cy="140" r="8" fill="#39FF6A"></circle>
+              </svg>
+            </div>
+            <div class="absolute inset-0 scanline-overlay pointer-events-none"></div>
+            <div class="absolute inset-0 film-grain pointer-events-none"></div>
+            <div class="scan-flash-bar" data-flash="severity"></div>
+            <div class="absolute top-3 left-3 rounded-sm bg-surface/85 border border-primary/40 px-2.5 py-1 font-label text-label-sm text-primary">[IMG // 07 SEVERITY]</div>
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="rounded-sm bg-surface/90 border border-primary px-2.5 py-1 font-label text-label-sm text-secondary" data-img-chip="severity">[LOCKED] SEVERITY = 5 / 10</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 08 / 10 — ATTACK DURATION -->
+    <section id="step-8" data-step="8" class="step-block py-12 lg:py-16 border-b border-outline-variant opacity-80 hover:opacity-100 transition-opacity duration-micro">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div class="lg:col-span-7 order-2 lg:order-1">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="font-label text-label-md text-primary uppercase">STEP 08 / 10</span>
+            <span class="rounded-full border border-outline bg-surface-container px-2.5 py-0.5 font-label text-label-sm text-on-surface-container uppercase">ADVANCED (OPTIONAL)</span>
+            <span class="step-check-badge inline-flex items-center gap-1 rounded-full bg-primary/15 border border-primary/50 px-2.5 py-0.5 font-label text-label-sm text-primary" data-check="duration">✓ DEFAULT</span>
+          </div>
+          <h2 class="font-headline text-display-lg uppercase text-on-surface mt-2 mb-2 rv-clip">
+            ATTACK <span class="font-accent italic text-secondary">DURATION</span><span class="text-primary">.</span>
+          </h2>
+          <p class="font-body text-body-md text-on-surface-container mb-6">Dataset range: 1 to 300 minutes. Default is <span class="text-secondary">150 min</span>.</p>
+          <div class="rounded-md border border-outline bg-surface-container-low p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-on-surface-container uppercase">DURATION (MINUTES)</span>
+              <span id="duration-val-display" class="font-headline text-headline-lg text-secondary tabular-nums">150 MIN</span>
+            </div>
+            <input type="range" id="slider-duration" min="1" max="300" step="1" value="150" aria-label="Attack duration in minutes" class="bastion-slider">
+            <div class="flex justify-between font-label text-label-sm text-on-surface-container tabular-nums">
+              <span>1 min</span>
+              <span>150 min (default)</span>
+              <span>300 min</span>
+            </div>
+          </div>
+          <div class="mt-4 inline-flex items-center rounded-sm border border-primary bg-surface-container-low px-3 py-1 font-label text-label-sm text-primary" data-lock="duration">
+            [LOCKED] DURATION = 150 MIN
+          </div>
+        </div>
+        <div class="lg:col-span-5 order-1 lg:order-2 lg:sticky lg:top-36">
+          <div class="step-media-frame corner-bracket relative h-44 lg:h-[320px] rounded-lg border border-primary/40 bg-surface-container-low overflow-hidden">
+            <div class="fallback-grid-bg absolute inset-0 flex items-center justify-center p-6">
+              <span class="absolute top-12 right-4 font-label text-label-sm text-primary bg-surface/70 px-2 py-0.5 rounded-xs tracking-widest">// WINDOW_LOG</span>
+              <span class="absolute bottom-14 left-4 font-label text-label-sm text-secondary bg-surface/70 px-2 py-0.5 rounded-xs">RANGE::1..300m</span>
+              <svg viewBox="0 0 240 200" class="w-48 h-40 rv-svg anim-pulse-ring" fill="none" stroke="#39FF6A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="120" cy="100" r="60"></circle>
+                <path d="M120 100 L120 62 M120 100 L152 114" stroke="#C6F432" stroke-width="2.4"></path>
+                <circle cx="120" cy="100" r="5" fill="#39FF6A"></circle>
+              </svg>
+            </div>
+            <div class="absolute inset-0 scanline-overlay pointer-events-none"></div>
+            <div class="absolute inset-0 film-grain pointer-events-none"></div>
+            <div class="scan-flash-bar" data-flash="duration"></div>
+            <div class="absolute top-3 left-3 rounded-sm bg-surface/85 border border-primary/40 px-2.5 py-1 font-label text-label-sm text-primary">[IMG // 08 DURATION]</div>
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="rounded-sm bg-surface/90 border border-primary px-2.5 py-1 font-label text-label-sm text-secondary" data-img-chip="duration">[LOCKED] DURATION = 150 MIN</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 09 / 10 — RESPONSE TIME -->
+    <section id="step-9" data-step="9" class="step-block py-12 lg:py-16 border-b border-outline-variant opacity-80 hover:opacity-100 transition-opacity duration-micro">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div class="lg:col-span-7 order-2 lg:order-1">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="font-label text-label-md text-primary uppercase">STEP 09 / 10</span>
+            <span class="rounded-full border border-outline bg-surface-container px-2.5 py-0.5 font-label text-label-sm text-on-surface-container uppercase">ADVANCED (OPTIONAL)</span>
+            <span class="step-check-badge inline-flex items-center gap-1 rounded-full bg-primary/15 border border-primary/50 px-2.5 py-0.5 font-label text-label-sm text-primary" data-check="response">✓ DEFAULT</span>
+          </div>
+          <h2 class="font-headline text-display-lg uppercase text-on-surface mt-2 mb-2 rv-clip">
+            RESPONSE <span class="font-accent italic text-secondary">TIME</span><span class="text-primary">.</span>
+          </h2>
+          <p class="font-body text-body-md text-on-surface-container mb-6">Dataset range: 1 to 180 minutes. Default median is <span class="text-secondary">90 min</span>.</p>
+          <div class="rounded-md border border-outline bg-surface-container-low p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-on-surface-container uppercase">RESPONSE TIME (MINUTES)</span>
+              <span id="response-val-display" class="font-headline text-headline-lg text-secondary tabular-nums">90 MIN</span>
+            </div>
+            <input type="range" id="slider-response" min="1" max="180" step="1" value="90" aria-label="Response time in minutes" class="bastion-slider">
+            <div class="flex justify-between font-label text-label-sm text-on-surface-container tabular-nums">
+              <span>1 min</span>
+              <span>90 min (default)</span>
+              <span>180 min</span>
+            </div>
+          </div>
+          <div class="mt-4 inline-flex items-center rounded-sm border border-primary bg-surface-container-low px-3 py-1 font-label text-label-sm text-primary" data-lock="response">
+            [LOCKED] RESPONSE = 90 MIN
+          </div>
+        </div>
+        <div class="lg:col-span-5 order-1 lg:order-2 lg:sticky lg:top-36">
+          <div class="step-media-frame corner-bracket relative h-44 lg:h-[320px] rounded-lg border border-primary/40 bg-surface-container-low overflow-hidden">
+            <div class="fallback-grid-bg absolute inset-0 flex items-center justify-center p-6">
+              <span class="absolute top-12 right-4 font-label text-label-sm text-primary bg-surface/70 px-2 py-0.5 rounded-xs tracking-widest">// MTTD_MTTR</span>
+              <span class="absolute bottom-14 left-4 font-label text-label-sm text-secondary bg-surface/70 px-2 py-0.5 rounded-xs">RANGE::1..180m</span>
+              <svg viewBox="0 0 240 200" class="w-48 h-40 rv-svg anim-pulse-ring" fill="none" stroke="#39FF6A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M24 110 H70 L88 64 L112 142 L134 86 L152 110 H216" stroke="#C6F432" stroke-width="2.2"></path>
+                <line x1="24" y1="158" x2="216" y2="158" stroke-opacity="0.4"></line>
+              </svg>
+            </div>
+            <div class="absolute inset-0 scanline-overlay pointer-events-none"></div>
+            <div class="absolute inset-0 film-grain pointer-events-none"></div>
+            <div class="scan-flash-bar" data-flash="response"></div>
+            <div class="absolute top-3 left-3 rounded-sm bg-surface/85 border border-primary/40 px-2.5 py-1 font-label text-label-sm text-primary">[IMG // 09 RESPONSE]</div>
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="rounded-sm bg-surface/90 border border-primary px-2.5 py-1 font-label text-label-sm text-secondary" data-img-chip="response">[LOCKED] RESPONSE = 90 MIN</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 10 / 10 — ATTACK FOCUS -->
+    <section id="step-10" data-step="10" class="step-block py-12 lg:py-16 border-b border-outline-variant opacity-80 hover:opacity-100 transition-opacity duration-micro">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div class="lg:col-span-7 order-2 lg:order-1">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="font-label text-label-md text-primary uppercase">STEP 10 / 10</span>
+            <span class="rounded-full border border-outline bg-surface-container px-2.5 py-0.5 font-label text-label-sm text-on-surface-container uppercase">ADVANCED (OPTIONAL)</span>
+            <span class="step-check-badge inline-flex items-center gap-1 rounded-full bg-primary/15 border border-primary/50 px-2.5 py-0.5 font-label text-label-sm text-primary" data-check="attackFocus">✓ DEFAULT</span>
+          </div>
+          <h2 class="font-headline text-display-lg uppercase text-on-surface mt-2 mb-2 rv-clip">
+            ATTACK <span class="font-accent italic text-secondary">FOCUS</span><span class="text-primary">.</span>
+          </h2>
+          <p class="font-body text-body-md text-on-surface-container mb-6">Keep <span class="text-secondary">All 8 attacks</span> to let SENTRY rank them, or pin one attack to inspect it first.</p>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" data-group="attackFocus">
+            <button type="button" data-val="All 8 attacks" class="step-opt sm:col-span-3 rounded-md border border-primary bg-surface-container text-primary px-4 py-3.5 font-title text-title-md text-left ring-1 ring-primary focus-visible:outline-2 focus-visible:outline-primary">✓ All 8 attacks (recommended)</button>
+            <button type="button" data-val="Phishing" class="step-opt truncate rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-3 font-title text-title-md text-left hover:border-primary">Phishing</button>
+            <button type="button" data-val="DDoS" class="step-opt truncate rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-3 font-title text-title-md text-left hover:border-primary">DDoS</button>
+            <button type="button" data-val="Malware" class="step-opt truncate rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-3 font-title text-title-md text-left hover:border-primary">Malware</button>
+            <button type="button" data-val="Ransomware" class="step-opt truncate rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-3 font-title text-title-md text-left hover:border-primary">Ransomware</button>
+            <button type="button" data-val="SQL Injection" class="step-opt truncate rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-3 font-title text-title-md text-left hover:border-primary">SQL Injection</button>
+            <button type="button" data-val="Brute Force" class="step-opt truncate rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-3 font-title text-title-md text-left hover:border-primary">Brute Force</button>
+            <button type="button" data-val="Zero-Day Exploit" class="step-opt truncate rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-3 font-title text-title-md text-left hover:border-primary">Zero-Day Exploit</button>
+            <button type="button" data-val="Cross-Site Scripting" class="step-opt truncate rounded-md border border-outline bg-surface-container-low text-on-surface px-4 py-3 font-title text-title-md text-left hover:border-primary">Cross-Site Scripting</button>
+          </div>
+          <div class="mt-4 inline-flex items-center rounded-sm border border-primary bg-surface-container-low px-3 py-1 font-label text-label-sm text-primary" data-lock="attackFocus">
+            [LOCKED] FOCUS = ALL 8 ATTACKS
+          </div>
+          <div class="mt-8 flex flex-wrap items-center gap-4">
+            <button type="button" id="run-diag-btn-adv" class="inline-flex items-center gap-3 rounded-full bg-secondary text-on-secondary px-10 py-4 font-label text-label-lg uppercase tracking-wider transition-transform duration-micro hover:scale-105">
+              <span>RUN FULL 10-STEP DIAGNOSIS ↗</span>
+            </button>
+          </div>
+        </div>
+        <div class="lg:col-span-5 order-1 lg:order-2 lg:sticky lg:top-36">
+          <div class="step-media-frame corner-bracket relative h-44 lg:h-[320px] rounded-lg border border-primary/40 bg-surface-container-low overflow-hidden">
+            <div class="fallback-grid-bg absolute inset-0 flex items-center justify-center p-6">
+              <span class="absolute top-12 right-4 font-label text-label-sm text-primary bg-surface/70 px-2 py-0.5 rounded-xs tracking-widest">// VECTOR_LOCK</span>
+              <span class="absolute bottom-14 left-4 font-label text-label-sm text-secondary bg-surface/70 px-2 py-0.5 rounded-xs">FOCUS::8_VECTORS</span>
+              <svg viewBox="0 0 240 200" class="w-48 h-40 rv-svg anim-pulse-ring" fill="none" stroke="#39FF6A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="120" cy="100" r="60" stroke-opacity="0.55"></circle>
+                <circle cx="120" cy="100" r="32" stroke="#C6F432"></circle>
+                <line x1="120" y1="24" x2="120" y2="176" stroke-opacity="0.45"></line>
+                <line x1="44" y1="100" x2="196" y2="100" stroke-opacity="0.45"></line>
+                <circle cx="120" cy="100" r="5" fill="#C6F432"></circle>
+              </svg>
+            </div>
+            <div class="absolute inset-0 scanline-overlay pointer-events-none"></div>
+            <div class="absolute inset-0 film-grain pointer-events-none"></div>
+            <div class="scan-flash-bar" data-flash="attackFocus"></div>
+            <div class="absolute top-3 left-3 rounded-sm bg-surface/85 border border-primary/40 px-2.5 py-1 font-label text-label-sm text-primary">[IMG // 10 FOCUS]</div>
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="rounded-sm bg-surface/90 border border-primary px-2.5 py-1 font-label text-label-sm text-secondary" data-img-chip="attackFocus">[LOCKED] FOCUS = ALL 8 ATTACKS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS SECTION -->
+    <section id="results" class="pt-14 flex flex-col gap-10">
+
+      <!-- Offline Fallback Banner (shown only if /api/diagnose is unreachable) -->
+      <div id="backend-offline-banner" hidden class="rounded-md border border-error bg-error/15 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+        <span class="font-label text-label-md text-error uppercase">⚠ BACKEND OFFLINE – DEMO DATA</span>
+        <span class="font-label text-label-sm text-on-surface">Could not reach /api/diagnose. Showing fallback demo numbers until server.py is running.</span>
+      </div>
+
+      <!-- 2A: Scan Sequence Panel (runs on RUN DIAGNOSIS / RE-RUN) -->
+      <div id="scan-panel" hidden class="corner-bracket rounded-lg border border-primary bg-surface-container-low p-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-4 flex items-center gap-5">
+            <div class="relative w-24 h-24 rounded-full border border-primary/50 bg-surface flex items-center justify-center shrink-0 overflow-hidden">
+              <div class="anim-radar absolute inset-0 rounded-full" style="background: conic-gradient(from 0deg, rgba(57,255,106,0.45), transparent 110deg);"></div>
+              <span class="material-symbols-outlined text-primary text-3xl relative z-10">radar</span>
+            </div>
+            <div>
+              <span class="font-label text-label-sm text-primary uppercase">[SENTRY // LIVE SCAN]</span>
+              <div id="scan-log" class="font-label text-label-sm text-secondary mt-2 space-y-1">
+                <div>&gt; loading model...</div>
+              </div>
+            </div>
+          </div>
+          <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3" id="scan-vector-bars"></div>
+        </div>
+      </div>
+
+      <!-- 2B: Top Row — Interactive Command Center Hero Summary Card -->
+      <div id="hero-summary-card" class="corner-bracket rounded-lg border border-primary bg-surface-container p-6 lg:p-8 flex flex-col gap-6">
+        <!-- Top Telemetry Bar: Active Profile + Gauge Mode Switcher + Quick Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant pb-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-primary/15 border border-primary/50 px-3 py-1 font-label text-label-sm text-primary">
+              <span class="w-2 h-2 rounded-full bg-primary anim-pulse-ring"></span>
+              LIVE TELEMETRY
+            </span>
+            <div id="hero-profile-pills" class="flex flex-wrap items-center gap-1.5 font-label text-label-sm text-on-surface-container">
+              <span class="rounded-sm border border-outline bg-surface-container-low px-2 py-0.5 text-on-surface" data-pill="role">EMPLOYEE</span>
+              <span class="rounded-sm border border-outline bg-surface-container-low px-2 py-0.5 text-on-surface" data-pill="industry">TECHNOLOGY</span>
+              <span class="rounded-sm border border-outline bg-surface-container-low px-2 py-0.5 text-on-surface" data-pill="target">CLOUD SERVICE</span>
+              <span class="rounded-sm border border-outline bg-surface-container-low px-2 py-0.5 text-on-surface" data-pill="location">INDIA</span>
+              <span class="rounded-sm border border-outline bg-surface-container-low px-2 py-0.5 text-on-surface" data-pill="tool">ANTIVIRUS</span>
+              <span class="rounded-sm border border-outline-variant bg-surface-container-low px-2 py-0.5 text-on-surface-container" data-pill="mitigation">PATCH</span>
+              <span class="rounded-sm border border-outline-variant bg-surface-container-low px-2 py-0.5 text-on-surface-container" data-pill="severity">SEV 5</span>
+              <span class="rounded-sm border border-outline-variant bg-surface-container-low px-2 py-0.5 text-on-surface-container" data-pill="duration">150m</span>
+              <span class="rounded-sm border border-outline-variant bg-surface-container-low px-2 py-0.5 text-on-surface-container" data-pill="response">90m</span>
+              <span class="rounded-sm border border-outline-variant bg-surface-container-low px-2 py-0.5 text-on-surface-container" data-pill="attackFocus">ALL 8</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-full border border-outline bg-surface p-0.5" role="group" aria-label="Gauge display mode">
+              <button type="button" data-gauge-mode="risk" class="gauge-mode-btn rounded-full bg-primary text-on-primary px-3 py-1 font-label text-label-sm uppercase transition-colors">RISK</button>
+              <button type="button" data-gauge-mode="prot" class="gauge-mode-btn rounded-full text-on-surface-container hover:text-primary px-3 py-1 font-label text-label-sm uppercase transition-colors">PROTECTION</button>
+              <button type="button" data-gauge-mode="delta" class="gauge-mode-btn rounded-full text-on-surface-container hover:text-primary px-3 py-1 font-label text-label-sm uppercase transition-colors">SAVED</button>
+            </div>
+            <button type="button" id="hero-lock-all-btn" class="rounded-full border border-secondary/70 bg-secondary/15 px-3.5 py-1.5 font-label text-label-sm text-secondary hover:bg-secondary hover:text-on-secondary transition-colors">
+              LOCK ALL 7 ↗
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Left: Interactive SVG Circular Risk Gauge -->
+          <div class="lg:col-span-5 flex items-center gap-6">
+            <div class="relative w-40 h-40 shrink-0 flex items-center justify-center group cursor-pointer" id="hero-gauge-trigger" title="Click to cycle gauge view (Risk / Protection / Saved)">
+              <svg viewBox="0 0 140 140" class="w-40 h-40 -rotate-90">
+                <defs>
+                  <filter id="gauge-glow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="3" result="blur"></feGaussianBlur>
+                    <feMerge><feMergeNode in="blur"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+                  </filter>
+                </defs>
+                <!-- Outer Calibrated Tick Ring -->
+                <circle cx="70" cy="70" r="64" fill="none" stroke="#536152" stroke-width="2" stroke-dasharray="2 6" opacity="0.55"></circle>
+                <!-- Track -->
+                <circle cx="70" cy="70" r="50" fill="none" stroke="#151E14" stroke-width="11"></circle>
+                <!-- Ghost Baseline Ring -->
+                <circle id="gauge-baseline-ring" cx="70" cy="70" r="50" fill="none" stroke="#536152" stroke-width="11" stroke-dasharray="314.16" stroke-dashoffset="157.7" stroke-linecap="round" opacity="0.4"></circle>
+                <!-- Live Risk / Active Ring -->
+                <circle id="gauge-risk-ring" cx="70" cy="70" r="50" fill="none" stroke="#39FF6A" stroke-width="11" stroke-dasharray="314.16" stroke-dashoffset="201.4" stroke-linecap="round" filter="url(#gauge-glow)" class="transition-all duration-700"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                <span id="gauge-center-label" class="font-label text-label-sm text-on-surface-container uppercase">RISK</span>
+                <span id="gauge-risk-val" class="font-headline text-headline-lg text-on-surface tabular-nums">35.9%</span>
+                <span id="gauge-center-sub" class="font-label text-label-sm text-primary">TAP TO CYCLE</span>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2.5">
+              <span class="font-label text-label-sm text-primary uppercase">RISK REDUCTION</span>
+              <span id="gauge-delta-chip" class="inline-flex w-fit items-center rounded-full bg-primary/15 border border-primary/50 px-3.5 py-1 font-label text-label-sm text-primary tabular-nums">-13.9 pts vs baseline</span>
+              <span id="run-delta-chip" hidden class="inline-flex w-fit items-center rounded-full bg-secondary/15 border border-secondary/50 px-3.5 py-1 font-label text-label-sm text-secondary tabular-nums"></span>
+              <button type="button" id="hero-rerun-btn" class="mt-1 inline-flex w-fit items-center gap-2 rounded-full border border-outline bg-surface-container-low px-4 py-1.5 font-label text-label-sm text-on-surface hover:border-primary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed">
+                <span>RE-RUN ↻</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: 3 Spacious Interactive Stat Blocks -->
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <div class="rounded-md border border-outline bg-surface-container-low p-5 flex flex-col justify-between gap-2.5 hover:border-primary/60 transition-colors">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-label text-label-sm text-on-surface-container uppercase">BASELINE RISK</span>
+                <span class="material-symbols-outlined text-base text-on-surface-container">analytics</span>
+              </div>
+              <p id="stat-baseline-risk" class="font-headline text-headline-lg text-on-surface tabular-nums">49.8%</p>
+              <div class="flex items-center gap-1" aria-hidden="true">
+                <span class="h-1.5 flex-1 rounded-xs bg-error/75"></span>
+                <span class="h-1.5 flex-1 rounded-xs bg-tertiary/75"></span>
+                <span class="h-1.5 flex-1 rounded-xs bg-secondary/60"></span>
+                <span class="h-1.5 flex-1 rounded-xs bg-outline/50"></span>
+              </div>
+              <span class="font-label text-label-sm text-on-surface-container">NO PRECAUTIONS</span>
+            </div>
+
+            <div class="rounded-md border border-primary/60 bg-surface-container-low p-5 flex flex-col justify-between gap-2.5 hover:border-primary transition-colors">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-label text-label-sm text-primary uppercase">PROTECTION</span>
+                <span class="material-symbols-outlined text-base text-primary">verified_user</span>
+              </div>
+              <p id="live-prot" class="font-headline text-headline-lg text-secondary tabular-nums">28.0%</p>
+              <div class="h-2 w-full rounded-full bg-surface border border-outline overflow-hidden">
+                <div id="live-bar" class="h-full bg-primary rounded-full transition-all duration-reveal" style="width: 35%;"></div>
+              </div>
+              <div class="flex items-center justify-between gap-1">
+                <div id="hero-shield-pips" class="flex items-center gap-1" aria-hidden="true"></div>
+                <span class="font-label text-label-sm text-on-surface-container">CAP 80%</span>
+              </div>
+            </div>
+
+            <div class="rounded-md border border-outline bg-surface-container-low p-5 flex flex-col justify-between gap-2.5 hover:border-primary/60 transition-colors">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-label text-label-sm text-tertiary uppercase">AFTER SHIELDS</span>
+                <span id="hero-risk-grade" class="rounded-xs bg-tertiary/20 border border-tertiary/50 px-2 py-0.5 font-label text-label-sm text-tertiary">MODERATE</span>
+              </div>
+              <p id="live-risk" class="font-headline text-headline-lg text-on-surface tabular-nums">35.9%</p>
+              <span id="stat-shields-count" class="font-label text-label-sm text-primary">2 / 7 LOCKED</span>
+            </div>
+          </div>
+        </div>
+        <p class="font-label text-label-sm text-on-surface-container border-t border-outline-variant pt-4">
+          Protection % is a heuristic from security best practices, not learned from the dataset.
+        </p>
+      </div>
+
+      <!-- Success Band (shown when all 7 shields are locked) -->
+      <div id="success-band" hidden class="anim-glow-burst rounded-lg border border-primary bg-surface-container-low p-6 text-center relative overflow-hidden">
+        <span class="font-label text-label-sm text-primary uppercase">[STATUS // MAXIMUM HEURISTIC LOCK]</span>
+        <h3 class="font-headline text-headline-lg text-secondary uppercase mt-1">ALL 7 SHIELDS LOCKED - PROTECTION LEVEL 80%!</h3>
+        <div id="confetti-layer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+      </div>
+
+      <!-- Second Row: YOUR TOP 3 THREATS -->
+      <div>
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <div>
+            <span class="font-label text-label-md text-primary uppercase">01 // ML BASELINE + EXPERT BOOST</span>
+            <h2 class="font-headline text-display-lg uppercase text-on-surface mt-1">
+              YOUR TOP 3 <span class="font-accent italic text-secondary">THREATS</span><span class="text-primary">.</span>
+            </h2>
+          </div>
+          <span class="font-label text-label-sm text-on-surface-container">LIVE BEFORE → AFTER SHIELD IMPACT</span>
+        </div>
+        <div id="top-threats-grid" class="flex md:grid md:grid-cols-3 gap-6 overflow-x-auto snap-x snap-mandatory pb-2"></div>
+      </div>
+
+      <!-- Third Row: 4-Col Shield Grid + Sticky Shield Vault -->
+      <div>
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <div>
+            <span class="font-label text-label-md text-primary uppercase">02 // INTERACTIVE PREVENTION</span>
+            <h2 class="font-headline text-display-lg uppercase text-on-surface mt-1">
+              TICK 7 <span class="font-accent italic text-secondary">SHIELDS</span><span class="text-primary">.</span>
+            </h2>
+            <p class="font-body text-body-md text-on-surface-container mt-1">Lock any shield to move it into your Shield Vault and watch protection climb to 80%.</p>
+          </div>
+          <div class="flex items-center gap-3 font-label text-label-sm">
+            <span id="shields-locked-counter" class="rounded-full border border-primary bg-surface-container-low px-3 py-1 text-primary">2 / 7 LOCKED</span>
+            <span id="shields-rem-counter" class="rounded-full border border-outline bg-surface-container-low px-3 py-1 text-on-surface-container">5 REMAINING</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left: 4-Col Grid of Remaining Shields (or Fortress state when 7/7) -->
+          <div class="lg:col-span-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" id="shields-grid">
+              <button type="button" data-id="mfa" data-short="01 MFA" data-weight="20" class="shield-item relative overflow-hidden rounded-md border border-primary bg-surface-container-low p-4 text-left flex flex-col justify-between gap-3 ring-1 ring-primary">
+                <div class="flex items-center justify-between"><span class="material-symbols-outlined text-primary text-2xl">passkey</span><span class="font-label text-label-sm text-secondary">+20 WT</span></div>
+                <div><span class="font-label text-label-sm text-primary">01 // SHIELD</span><h3 class="font-title text-title-md text-on-surface mt-0.5">Multi-Factor Authentication</h3><p class="font-body text-body-md text-on-surface-container mt-1">Turn on app-based 2FA or a passkey on your email and cloud logins.</p></div>
+                <span class="shield-state font-label text-label-sm text-primary">✓ LOCKED</span>
+              </button>
+              <button type="button" data-id="patch" data-short="02 PATCH" data-weight="15" class="shield-item relative overflow-hidden rounded-md border border-primary bg-surface-container-low p-4 text-left flex flex-col justify-between gap-3 ring-1 ring-primary">
+                <div class="flex items-center justify-between"><span class="material-symbols-outlined text-primary text-2xl">system_update_alt</span><span class="font-label text-label-sm text-secondary">+15 WT</span></div>
+                <div><span class="font-label text-label-sm text-primary">02 // SHIELD</span><h3 class="font-title text-title-md text-on-surface mt-0.5">Auto-Patching &amp; Updates</h3><p class="font-body text-body-md text-on-surface-container mt-1">Enable automatic OS, browser, and app updates so known bugs close fast.</p></div>
+                <span class="shield-state font-label text-label-sm text-primary">✓ LOCKED</span>
+              </button>
+              <button type="button" data-id="edr" data-short="03 EDR" data-weight="15" class="shield-item anim-shield-idle relative overflow-hidden rounded-md border border-outline bg-surface-container-low p-4 text-left flex flex-col justify-between gap-3 hover:border-primary">
+                <span class="absolute top-0 left-0 w-16 h-0.5 bg-primary/70 anim-tiny-scan pointer-events-none"></span>
+                <div class="flex items-center justify-between"><span class="material-symbols-outlined text-on-surface-container text-2xl">security</span><span class="inline-flex items-center gap-1.5 font-label text-label-sm text-secondary"><span class="w-4 h-4 rounded-full bg-tertiary text-on-tertiary inline-flex items-center justify-center text-[10px] font-bold">!</span>+15 WT</span></div>
+                <div><span class="font-label text-label-sm text-primary">03 // SHIELD</span><h3 class="font-title text-title-md text-on-surface mt-0.5">Endpoint Antivirus / EDR</h3><p class="font-body text-body-md text-on-surface-container mt-1">Keep real-time malware protection active on every laptop and workstation.</p></div>
+                <span class="shield-state font-label text-label-sm text-on-surface-container">LOCK SHIELD</span>
+              </button>
+              <button type="button" data-id="vpn" data-short="04 VPN" data-weight="14" class="shield-item anim-shield-idle relative overflow-hidden rounded-md border border-outline bg-surface-container-low p-4 text-left flex flex-col justify-between gap-3 hover:border-primary">
+                <span class="absolute top-0 left-0 w-16 h-0.5 bg-primary/70 anim-tiny-scan pointer-events-none"></span>
+                <div class="flex items-center justify-between"><span class="material-symbols-outlined text-on-surface-container text-2xl">vpn_lock</span><span class="inline-flex items-center gap-1.5 font-label text-label-sm text-secondary"><span class="w-4 h-4 rounded-full bg-tertiary text-on-tertiary inline-flex items-center justify-center text-[10px] font-bold">!</span>+14 WT</span></div>
+                <div><span class="font-label text-label-sm text-primary">04 // SHIELD</span><h3 class="font-title text-title-md text-on-surface mt-0.5">Firewall + Trusted VPN</h3><p class="font-body text-body-md text-on-surface-container mt-1">Keep your host firewall on and use a VPN whenever you join public Wi-Fi.</p></div>
+                <span class="shield-state font-label text-label-sm text-on-surface-container">LOCK SHIELD</span>
+              </button>
+              <button type="button" data-id="backup" data-short="05 BACKUP" data-weight="12" class="shield-item anim-shield-idle relative overflow-hidden rounded-md border border-outline bg-surface-container-low p-4 text-left flex flex-col justify-between gap-3 hover:border-primary">
+                <span class="absolute top-0 left-0 w-16 h-0.5 bg-primary/70 anim-tiny-scan pointer-events-none"></span>
+                <div class="flex items-center justify-between"><span class="material-symbols-outlined text-on-surface-container text-2xl">backup</span><span class="inline-flex items-center gap-1.5 font-label text-label-sm text-secondary"><span class="w-4 h-4 rounded-full bg-tertiary text-on-tertiary inline-flex items-center justify-center text-[10px] font-bold">!</span>+12 WT</span></div>
+                <div><span class="font-label text-label-sm text-primary">05 // SHIELD</span><h3 class="font-title text-title-md text-on-surface mt-0.5">3-2-1 Offline Backups</h3><p class="font-body text-body-md text-on-surface-container mt-1">Keep 3 copies on 2 media types, with 1 copy offline against ransomware.</p></div>
+                <span class="shield-state font-label text-label-sm text-on-surface-container">LOCK SHIELD</span>
+              </button>
+              <button type="button" data-id="phish" data-short="06 PHISH" data-weight="12" class="shield-item anim-shield-idle relative overflow-hidden rounded-md border border-outline bg-surface-container-low p-4 text-left flex flex-col justify-between gap-3 hover:border-primary">
+                <span class="absolute top-0 left-0 w-16 h-0.5 bg-primary/70 anim-tiny-scan pointer-events-none"></span>
+                <div class="flex items-center justify-between"><span class="material-symbols-outlined text-on-surface-container text-2xl">phishing</span><span class="inline-flex items-center gap-1.5 font-label text-label-sm text-secondary"><span class="w-4 h-4 rounded-full bg-tertiary text-on-tertiary inline-flex items-center justify-center text-[10px] font-bold">!</span>+12 WT</span></div>
+                <div><span class="font-label text-label-sm text-primary">06 // SHIELD</span><h3 class="font-title text-title-md text-on-surface mt-0.5">Phishing &amp; Link Hygiene</h3><p class="font-body text-body-md text-on-surface-container mt-1">Verify sender domains and never approve unexpected MFA prompts.</p></div>
+                <span class="shield-state font-label text-label-sm text-on-surface-container">LOCK SHIELD</span>
+              </button>
+              <button type="button" data-id="pwd" data-short="07 PASS" data-weight="12" class="shield-item anim-shield-idle relative overflow-hidden rounded-md border border-outline bg-surface-container-low p-4 text-left flex flex-col justify-between gap-3 hover:border-primary">
+                <span class="absolute top-0 left-0 w-16 h-0.5 bg-primary/70 anim-tiny-scan pointer-events-none"></span>
+                <div class="flex items-center justify-between"><span class="material-symbols-outlined text-on-surface-container text-2xl">password</span><span class="inline-flex items-center gap-1.5 font-label text-label-sm text-secondary"><span class="w-4 h-4 rounded-full bg-tertiary text-on-tertiary inline-flex items-center justify-center text-[10px] font-bold">!</span>+12 WT</span></div>
+                <div><span class="font-label text-label-sm text-primary">07 // SHIELD</span><h3 class="font-title text-title-md text-on-surface mt-0.5">Password Manager</h3><p class="font-body text-body-md text-on-surface-container mt-1">Use unique 14+ character passwords for every account—never reuse one.</p></div>
+                <span class="shield-state font-label text-label-sm text-on-surface-container">LOCK SHIELD</span>
+              </button>
+            </div>
+
+            <!-- Fortress State (shown when 7/7 locked) -->
+            <div id="fortress-banner" hidden class="corner-bracket rounded-lg border border-primary bg-surface-container p-8 text-center">
+              <div class="flex items-center justify-center gap-3 mb-4">
+                <span class="material-symbols-outlined text-3xl text-primary anim-fortress">passkey</span>
+                <span class="material-symbols-outlined text-3xl text-primary anim-fortress">system_update_alt</span>
+                <span class="material-symbols-outlined text-3xl text-primary anim-fortress">security</span>
+                <span class="material-symbols-outlined text-3xl text-secondary anim-fortress">shield_lock</span>
+                <span class="material-symbols-outlined text-3xl text-primary anim-fortress">vpn_lock</span>
+                <span class="material-symbols-outlined text-3xl text-primary anim-fortress">backup</span>
+                <span class="material-symbols-outlined text-3xl text-primary anim-fortress">password</span>
+              </div>
+              <h3 class="font-headline text-headline-lg text-secondary uppercase">ALL 7 SHIELDS LOCKED - PROTECTION LEVEL 80%!</h3>
+              <p class="font-body text-body-md text-on-surface-container mt-2">Click any shield chip in the Shield Vault to untick and test partial coverage.</p>
+            </div>
+          </div>
+
+          <!-- Right: Sticky Shield Vault -->
+          <aside class="lg:col-span-4 lg:sticky lg:top-36 corner-bracket rounded-lg border border-primary/60 bg-surface-container p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-primary uppercase">SHIELD VAULT</span>
+              <span id="vault-count-badge" class="font-label text-label-sm text-secondary">2 / 7</span>
+            </div>
+            <div>
+              <div class="flex justify-between font-label text-label-sm text-on-surface-container mb-1">
+                <span>VAULT PROTECTION</span>
+                <span id="vault-prot-label" class="text-secondary tabular-nums">28.0% / 80%</span>
+              </div>
+              <div class="h-2.5 w-full rounded-full bg-surface border border-outline overflow-hidden">
+                <div id="vault-prot-bar" class="h-full bg-secondary rounded-full transition-all duration-reveal" style="width: 35%;"></div>
+              </div>
+            </div>
+            <div id="vault-chips" class="flex flex-wrap gap-2 min-h-[72px] content-start"></div>
+            <p class="font-label text-label-sm text-on-surface-container">Click any locked chip to untick and return it to the grid.</p>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Honest Heuristic Limitation Note (Cream Accent Card) -->
+      <div class="rounded-lg bg-surface-cream text-on-surface-cream p-6 lg:p-8 flex flex-wrap items-center justify-between gap-6">
+        <div>
+          <span class="font-label text-label-md uppercase text-on-surface-cream">03 // HEURISTIC DISCLOSURE</span>
+          <h3 class="font-headline text-headline-lg uppercase text-on-surface-cream mt-1">HONEST SECURITY MODELING</h3>
+          <p class="font-body text-body-md text-on-surface-cream mt-1">Protection % is a heuristic from security best practices, not learned from the dataset.</p>
+        </div>
+        <span class="rounded-full border border-on-surface-cream/30 px-4 py-2 font-label text-label-sm uppercase text-on-surface-cream">MAX CAP: 80%</span>
+      </div>
+
+      <!-- Run History Timeline -->
+      <div class="rounded-lg border border-outline bg-surface-container-low p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="font-label text-label-sm text-primary uppercase">RUN HISTORY</span>
+          <div id="history-dots" class="flex items-center gap-2"></div>
+        </div>
+        <span id="history-note" class="font-label text-label-sm text-on-surface-container">Click any run dot to inspect that snapshot.</span>
+      </div>
+
+      <!-- Footer -->
+      <div class="border-t border-outline-variant pt-6 flex flex-wrap items-center justify-between gap-4">
+        <p class="font-label text-label-sm text-on-surface-container">© 2026 BASTION — TRIGON 2.0 DOOMSDAY DATA HACKATHON</p>
+        <div class="flex items-center gap-3">
+          <button type="button" id="edit-setup-btn" class="rounded-full border border-outline bg-surface-container-low px-5 py-2.5 font-label text-label-sm text-on-surface hover:border-primary hover:text-primary">EDIT MY SETUP</button>
+          <button type="button" id="start-over-btn" class="rounded-full border border-outline bg-surface-container-low px-5 py-2.5 font-label text-label-sm text-on-surface hover:border-error hover:text-error">START OVER ↺</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Bottom Action Bar (Change 4) -->
+  <div class="fixed bottom-0 inset-x-0 z-40 px-page-margin pb-3 pointer-events-none">
+    <div class="max-w-[1360px] mx-auto rounded-full border border-primary/70 bg-surface-container-low/95 backdrop-blur-md px-5 py-3 flex flex-wrap items-center justify-between gap-4 pointer-events-auto shadow-lg">
+      <div class="flex items-center gap-4">
+        <span class="w-2.5 h-2.5 rounded-full bg-primary anim-pulse-ring"></span>
+        <span id="bottom-bar-summary" class="font-label text-label-sm text-secondary tabular-nums">LATEST PROTECTION: 28.0% | RISK: 35.9%</span>
+        <span id="rerun-unchanged-msg" hidden class="font-label text-label-sm text-tertiary">No change since last run. Lock another shield to improve.</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button type="button" id="bottom-edit-btn" class="hidden sm:inline-flex rounded-full border border-outline bg-surface-container px-4 py-2 font-label text-label-sm text-on-surface hover:border-primary hover:text-primary">EDIT MY SETUP</button>
+        <button type="button" id="rerun-diag-btn" title="Lock at least 1 shield to re-run" class="inline-flex items-center gap-2 rounded-full bg-secondary text-on-secondary px-6 py-2 font-label text-label-sm uppercase tracking-wider transition-transform duration-micro hover:scale-105 disabled:opacity-45 disabled:cursor-not-allowed">
+          <span>RE-RUN DIAGNOSIS ↻</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const RESULT_DATA = {
+      inputs: {
+        role: 'Employee',
+        industry: 'Technology',
+        target: 'Cloud Service',
+        location: 'India',
+        tool: 'Antivirus'
+      },
+      baselineRisk: 49.8,
+      vectors: [
+        { name: 'Phishing', prob: 82.0, icon: 'phishing', severity: 'HIGH', why: 'High-frequency credential lure targeting Employee logins.' },
+        { name: 'Ransomware', prob: 76.0, icon: 'lock_clock', severity: 'ELEVATED', why: 'Cloud Service sync shares amplify lateral encryption.' },
+        { name: 'Zero-Day Exploit', prob: 71.0, icon: 'bug_report', severity: 'MODERATE', why: 'Unpatched edge services expose Technology stacks.' },
+        { name: 'Malware', prob: 61.0, icon: 'coronavirus', severity: 'MODERATE', why: 'Endpoint downloads bypass basic signature checks.' },
+        { name: 'Brute Force', prob: 54.0, icon: 'password', severity: 'MODERATE', why: 'Automated login sprays probe exposed cloud portals.' },
+        { name: 'DDoS', prob: 42.0, icon: 'cloud_off', severity: 'LOW', why: 'Traffic floods target public-facing endpoints.' },
+        { name: 'SQL Injection', prob: 36.0, icon: 'database', severity: 'LOW', why: 'API query parameters require strict validation.' },
+        { name: 'Cross-Site Scripting', prob: 29.0, icon: 'code', severity: 'LOW', why: 'Browser session tokens need strict CSP rules.' }
+      ]
+    };
+
+    (function () {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let currentData = JSON.parse(JSON.stringify(RESULT_DATA));
+      let lastRunState = { prot: null, risk: null, lockedCount: null };
+      let historyList = [];
+      let confettiShown = false;
+
+      // Safe sessionStorage wrapper
+      function saveHistory(list) {
+        try { sessionStorage.setItem('sentry_run_history', JSON.stringify(list)); } catch (e) {}
+      }
+      function loadHistory() {
+        try {
+          const raw = sessionStorage.getItem('sentry_run_history');
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) { return []; }
+      }
+      historyList = loadHistory();
+
+      // Stepper selection & scan-flash (5 required + 5 optional advanced)
+      const requiredGroups = ['role', 'industry', 'target', 'location', 'tool'];
+      const groups = ['role', 'industry', 'target', 'location', 'tool', 'mitigation', 'attackFocus'];
+      function getSelectedInputs() {
+        const out = {};
+        groups.forEach(function (g) {
+          const active = document.querySelector('[data-group="' + g + '"] .step-opt.ring-primary');
+          if (active) out[g] = active.getAttribute('data-val');
+        });
+        if (!out.mitigation) out.mitigation = 'Patch';
+        if (!out.attackFocus) out.attackFocus = 'All 8 attacks';
+        const sevEl = document.getElementById('slider-severity');
+        const durEl = document.getElementById('slider-duration');
+        const resEl = document.getElementById('slider-response');
+        out.severity = sevEl ? Number(sevEl.value) : 5;
+        out.duration = durEl ? Number(durEl.value) : 150;
+        out.response = resEl ? Number(resEl.value) : 90;
+        return out;
+      }
+
+      function updateRunButtonState() {
+        const inputs = getSelectedInputs();
+        const ready = requiredGroups.every(function (g) { return Boolean(inputs[g]); });
+        const btn = document.getElementById('run-diag-btn');
+        const advBtn = document.getElementById('run-diag-btn-adv');
+        const hint = document.getElementById('run-diag-hint');
+        if (btn) btn.disabled = !ready;
+        if (advBtn) advBtn.disabled = !ready;
+        if (hint) hint.hidden = ready;
+      }
+
+      // Wire Advanced Sliders (Steps 07-09) + Severity segmented buttons
+      function updateSliderUI(key, val, unit, labelPrefix) {
+        const disp = document.getElementById(key + '-val-display');
+        const lock = document.querySelector('[data-lock="' + key + '"]');
+        const chip = document.querySelector('[data-img-chip="' + key + '"]');
+        const check = document.querySelector('[data-check="' + key + '"]');
+        if (disp) disp.textContent = val + unit;
+        const lockText = '[LOCKED] ' + labelPrefix + ' = ' + val + unit;
+        if (lock) lock.textContent = lockText;
+        if (chip) chip.textContent = lockText;
+        if (check) check.textContent = '✓ LOCKED';
+        syncProfilePills();
+      }
+      const sevSlider = document.getElementById('slider-severity');
+      const segWrap = document.querySelector('[data-seg="severity"]');
+      function syncSeveritySeg(val) {
+        if (!segWrap) return;
+        segWrap.querySelectorAll('.seg-opt').forEach(function (b) {
+          const on = b.getAttribute('data-val') === String(val);
+          b.classList.toggle('border-primary', on);
+          b.classList.toggle('bg-surface-container', on);
+          b.classList.toggle('text-primary', on);
+          b.classList.toggle('ring-1', on);
+          b.classList.toggle('ring-primary', on);
+          b.classList.toggle('border-outline', !on);
+          b.classList.toggle('bg-surface', !on);
+          b.classList.toggle('text-on-surface', !on);
+        });
+      }
+      if (sevSlider) {
+        sevSlider.addEventListener('input', function () {
+          const v = Number(this.value);
+          syncSeveritySeg(v);
+          updateSliderUI('severity', v, ' / 10', 'SEVERITY');
+        });
+      }
+      if (segWrap) {
+        segWrap.querySelectorAll('.seg-opt').forEach(function (b) {
+          b.addEventListener('click', function () {
+            const v = Number(b.getAttribute('data-val'));
+            if (sevSlider) sevSlider.value = String(v);
+            syncSeveritySeg(v);
+            updateSliderUI('severity', v, ' / 10', 'SEVERITY');
+          });
+        });
+      }
+      const durSlider = document.getElementById('slider-duration');
+      if (durSlider) {
+        durSlider.addEventListener('input', function () {
+          updateSliderUI('duration', Number(this.value), ' MIN', 'DURATION');
+        });
+      }
+      const resSlider = document.getElementById('slider-response');
+      if (resSlider) {
+        resSlider.addEventListener('input', function () {
+          updateSliderUI('response', Number(this.value), ' MIN', 'RESPONSE');
+        });
+      }
+
+      document.querySelectorAll('.step-block').forEach(function (sec) {
+        const group = sec.querySelector('[data-group]');
+        if (!group) return;
+        const key = group.getAttribute('data-group');
+        const lock = sec.querySelector('[data-lock]');
+        const imgChip = document.querySelector('[data-img-chip="' + key + '"]');
+        const flashBar = document.querySelector('[data-flash="' + key + '"]');
+        const checkBadge = document.querySelector('[data-check="' + key + '"]');
+
+        group.querySelectorAll('.step-opt').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const val = btn.getAttribute('data-val');
+            group.querySelectorAll('.step-opt').forEach(function (b) {
+              b.classList.remove('border-primary', 'bg-surface-container', 'text-primary', 'ring-1', 'ring-primary');
+              b.classList.add('border-outline', 'bg-surface-container-low', 'text-on-surface');
+              const txt = b.textContent.replace(/^✓\s*/, '');
+              const sp = b.querySelector('span:last-child');
+              if (sp && b.querySelector('.material-symbols-outlined')) sp.textContent = txt;
+              else b.textContent = txt;
+            });
+            btn.classList.remove('border-outline', 'bg-surface-container-low', 'text-on-surface');
+            btn.classList.add('border-primary', 'bg-surface-container', 'text-primary', 'ring-1', 'ring-primary');
+            const sp = btn.querySelector('span:last-child');
+            if (sp && btn.querySelector('.material-symbols-outlined')) sp.textContent = '✓ ' + val;
+            else btn.textContent = '✓ ' + val;
+
+            const labelText = '[LOCKED] ' + key.toUpperCase() + ' = ' + val.toUpperCase();
+            if (lock) lock.textContent = labelText;
+            if (imgChip) imgChip.textContent = labelText;
+            if (checkBadge) { checkBadge.hidden = false; checkBadge.textContent = '✓ LOCKED'; }
+            sec.classList.add('opacity-55', 'hover:opacity-100');
+
+            if (flashBar && !reducedMotion) {
+              flashBar.classList.remove('scan-flash-active');
+              void flashBar.offsetWidth;
+              flashBar.classList.add('scan-flash-active');
+            }
+            updateRunButtonState();
+            syncProfilePills();
+          });
+        });
+      });
+
+      // IntersectionObserver for real Stepper HUD + clip-path reveal
+      const hudLabel = document.getElementById('hud-step-label');
+      const hudFill = document.getElementById('hud-progress-fill');
+      if (!reducedMotion) {
+        document.querySelectorAll('.step-media-frame').forEach(function (f) { f.classList.add('pre-reveal'); });
+      }
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              const step = parseInt(entry.target.getAttribute('data-step'), 10);
+              const padded = step < 10 ? '0' + step : String(step);
+              if (hudLabel) hudLabel.textContent = 'STEP ' + padded + ' / 10';
+              if (hudFill) hudFill.style.width = (step * 10) + '%';
+              const frame = entry.target.querySelector('.step-media-frame');
+              if (frame) frame.classList.remove('pre-reveal');
+            }
+          });
+        }, { threshold: 0.25 });
+        document.querySelectorAll('.step-block').forEach(function (s) { observer.observe(s); });
+      }
+
+      // Subtle 10% scroll parallax on step media frames
+      if (!reducedMotion) {
+        let ticking = false;
+        window.addEventListener('scroll', function () {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(function () {
+            document.querySelectorAll('.step-media-frame').forEach(function (frame) {
+              const rect = frame.getBoundingClientRect();
+              const offset = ((rect.top - window.innerHeight * 0.5) * 0.1).toFixed(1);
+              frame.style.transform = 'translate3d(0, ' + Math.max(-24, Math.min(24, offset)) + 'px, 0)';
+            });
+            ticking = false;
+          });
+        }, { passive: true });
+      }
+
+      // Render Top 3 Threats
+      function renderThreats(protPct) {
+        const grid = document.getElementById('top-threats-grid');
+        if (!grid) return;
+        const top3 = currentData.vectors.slice(0, 3);
+        grid.innerHTML = top3.map(function (t, idx) {
+          const afterProb = Math.max(4, t.prob * (1 - protPct / 100));
+          const badgeCls = t.severity === 'HIGH'
+            ? 'bg-error text-on-error'
+            : (t.severity === 'ELEVATED' ? 'bg-tertiary text-on-tertiary' : 'bg-primary text-on-primary');
+          const textCls = t.severity === 'HIGH'
+            ? 'text-error'
+            : (t.severity === 'ELEVATED' ? 'text-tertiary' : 'text-primary');
+          const barCls = t.severity === 'HIGH' ? 'bg-error' : (t.severity === 'ELEVATED' ? 'bg-tertiary' : 'bg-primary');
+          return `
+            <article class="threat-card corner-bracket relative min-w-[270px] snap-start rounded-md border border-outline bg-surface-container-low p-6 flex flex-col gap-3 overflow-hidden">
+              <div class="shimmer-line"></div>
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-md text-secondary">RANK #${idx + 1}</span>
+                <span class="rounded-sm ${badgeCls} px-2.5 py-0.5 font-label text-label-sm">${t.severity}</span>
+              </div>
+              <div class="flex items-center gap-3 mt-1">
+                <span class="material-symbols-outlined ${textCls} text-2xl">${t.icon}</span>
+                <h3 class="font-title text-title-lg text-on-surface">${t.name}</h3>
+              </div>
+              <p class="font-headline text-headline-lg ${textCls} tabular-nums">${afterProb.toFixed(1)}%</p>
+              <div class="h-2 w-full rounded-full bg-surface border border-outline overflow-hidden">
+                <div class="h-full ${barCls} rounded-full transition-all duration-700" style="width: ${afterProb.toFixed(1)}%;"></div>
+              </div>
+              <p class="font-body text-body-md text-on-surface-container">${t.why}</p>
+              <div class="mt-auto pt-2 border-t border-outline-variant flex items-center justify-between font-label text-label-sm">
+                <span class="text-on-surface-container">BEFORE: ${t.prob.toFixed(1)}%</span>
+                <span class="text-primary">AFTER: ${afterProb.toFixed(1)}%</span>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // Vault & Shields FLIP + Recalc
+      function getLockedShields() {
+        return Array.from(document.querySelectorAll('.shield-item')).filter(function (el) {
+          return el.getAttribute('data-locked') === 'true' || el.classList.contains('ring-primary');
+        });
+      }
+
+      function syncShieldStateAttr() {
+        document.querySelectorAll('.shield-item').forEach(function (el) {
+          const isLocked = el.classList.contains('ring-primary');
+          el.setAttribute('data-locked', isLocked ? 'true' : 'false');
+        });
+      }
+      syncShieldStateAttr();
+
+      function updateMascot(prot) {
+        const badge = document.getElementById('sentry-mood-badge');
+        const text = document.getElementById('sentry-bubble-text');
+        const wrap = document.getElementById('sentry-mascot-wrap');
+        if (!badge || !text || !wrap) return;
+        wrap.classList.remove('anim-fortress');
+        if (prot >= 80) {
+          badge.textContent = 'FORTRESS';
+          badge.className = 'inline-flex w-fit rounded-sm bg-primary/20 border border-primary px-2 py-0.5 font-label text-label-sm text-primary uppercase';
+          text.textContent = 'Maximum heuristic lock! All 7 shields active.';
+          wrap.classList.add('anim-fortress');
+        } else if (prot >= 51) {
+          badge.textContent = 'STRONG';
+          badge.className = 'inline-flex w-fit rounded-sm bg-primary/20 border border-primary/60 px-2 py-0.5 font-label text-label-sm text-primary uppercase';
+          text.textContent = 'Strong defense posture. Lock the rest for 80% cap.';
+        } else if (prot >= 21) {
+          badge.textContent = 'IMPROVING';
+          badge.className = 'inline-flex w-fit rounded-sm bg-secondary/20 border border-secondary/50 px-2 py-0.5 font-label text-label-sm text-secondary uppercase';
+          text.textContent = 'Good start. Lock more shields to drive your risk down.';
+        } else {
+          badge.textContent = 'EXPOSED';
+          badge.className = 'inline-flex w-fit rounded-sm bg-tertiary/20 border border-tertiary/60 px-2 py-0.5 font-label text-label-sm text-tertiary uppercase';
+          text.textContent = 'High exposure! Tick shields below to build protection.';
+        }
+      }
+
+      function spawnConfetti() {
+        if (confettiShown || reducedMotion) return;
+        confettiShown = true;
+        const layer = document.getElementById('confetti-layer');
+        if (!layer) return;
+        layer.innerHTML = '';
+        for (let i = 0; i < 24; i++) {
+          const dot = document.createElement('span');
+          dot.className = 'absolute w-2 h-2 rounded-xs';
+          dot.style.left = (Math.random() * 100) + '%';
+          dot.style.top = '50%';
+          dot.style.background = i % 2 === 0 ? '#39FF6A' : '#C6F432';
+          dot.style.transition = 'transform 1.1s cubic-bezier(0.16,1,0.3,1), opacity 1.1s ease';
+          layer.appendChild(dot);
+          requestAnimationFrame(function () {
+            dot.style.transform = 'translate(' + ((Math.random() - 0.5) * 240) + 'px, ' + ((Math.random() - 0.8) * 140) + 'px) rotate(' + (Math.random() * 360) + 'deg)';
+            dot.style.opacity = '0';
+          });
+        }
+      }
+
+      function renderVaultAndGrid() {
+        const all = Array.from(document.querySelectorAll('.shield-item'));
+        const vault = document.getElementById('vault-chips');
+        const grid = document.getElementById('shields-grid');
+        const fortress = document.getElementById('fortress-banner');
+        let lockedCount = 0;
+
+        if (vault) vault.innerHTML = '';
+        all.forEach(function (card) {
+          const isLocked = card.classList.contains('ring-primary');
+          if (isLocked) {
+            lockedCount++;
+            card.classList.add('hidden');
+            if (vault) {
+              const chip = document.createElement('button');
+              chip.type = 'button';
+              chip.setAttribute('aria-pressed', 'true');
+              chip.className = 'inline-flex items-center gap-1.5 rounded-full border border-primary bg-surface-container-low px-3 py-1.5 font-label text-label-sm text-primary hover:border-error hover:text-error focus-visible:outline-2 focus-visible:outline-primary transition-colors';
+              chip.textContent = card.getAttribute('data-short') + ' [LOCKED] ×';
+              chip.addEventListener('click', function () { untickShield(card); });
+              vault.appendChild(chip);
+            }
+          } else {
+            card.classList.remove('hidden', 'shield-locking');
+          }
+        });
+
+        if (grid && fortress) {
+          grid.hidden = lockedCount === 7;
+          fortress.hidden = lockedCount !== 7;
+        }
+        return lockedCount;
+      }
+
+      let gaugeMode = 'risk';
+
+      function syncProfilePills() {
+        const inputs = getSelectedInputs();
+        Object.keys(inputs).forEach(function (k) {
+          const pill = document.querySelector('#hero-profile-pills [data-pill="' + k + '"]');
+          if (!pill || inputs[k] === undefined || inputs[k] === null) return;
+          if (k === 'severity') pill.textContent = 'SEV ' + inputs[k];
+          else if (k === 'duration') pill.textContent = inputs[k] + 'm';
+          else if (k === 'response') pill.textContent = inputs[k] + 'm';
+          else if (k === 'attackFocus') pill.textContent = inputs[k] === 'All 8 attacks' ? 'ALL 8' : String(inputs[k]).toUpperCase();
+          else pill.textContent = String(inputs[k]).toUpperCase();
+        });
+      }
+
+      function recalc() {
+        const all = Array.from(document.querySelectorAll('.shield-item'));
+        let w = 0, locked = 0;
+        let nextBest = null, nextBestW = -1;
+        all.forEach(function (el) {
+          const ew = parseInt(el.getAttribute('data-weight'), 10);
+          if (el.classList.contains('ring-primary')) {
+            w += ew;
+            locked++;
+          } else if (ew > nextBestW) {
+            nextBestW = ew;
+            nextBest = el;
+          }
+        });
+        const baseRisk = currentData.baselineRisk;
+        const prot = 0.8 * (w / 100) * 100;
+        const risk = baseRisk * (1 - prot / 100);
+        const delta = baseRisk - risk;
+
+        document.getElementById('live-prot').textContent = prot.toFixed(1) + '%';
+        document.getElementById('live-risk').textContent = risk.toFixed(1) + '%';
+        document.getElementById('live-bar').style.width = ((prot / 80) * 100).toFixed(1) + '%';
+        document.getElementById('stat-baseline-risk').textContent = baseRisk.toFixed(1) + '%';
+        document.getElementById('stat-shields-count').textContent = locked + ' / 7 LOCKED';
+        document.getElementById('shields-locked-counter').textContent = locked + ' / 7 LOCKED';
+        document.getElementById('shields-rem-counter').textContent = (7 - locked) + ' REMAINING';
+        document.getElementById('vault-count-badge').textContent = locked + ' / 7';
+        document.getElementById('vault-prot-label').textContent = prot.toFixed(1) + '% / 80%';
+        document.getElementById('vault-prot-bar').style.width = ((prot / 80) * 100).toFixed(1) + '%';
+        document.getElementById('bottom-bar-summary').textContent = 'LATEST PROTECTION: ' + prot.toFixed(1) + '% | RISK: ' + risk.toFixed(1) + '%';
+
+        // 7-node shield pip indicator
+        const pipsWrap = document.getElementById('hero-shield-pips');
+        if (pipsWrap) {
+          pipsWrap.innerHTML = all.map(function (el) {
+            const on = el.classList.contains('ring-primary');
+            return '<span class="w-2 h-2 rounded-full ' + (on ? 'bg-primary' : 'bg-outline/50') + '"></span>';
+          }).join('');
+        }
+
+        // Risk Grade badge
+        const gradeEl = document.getElementById('hero-risk-grade');
+        if (gradeEl) {
+          if (locked === 7) {
+            gradeEl.textContent = 'FORTRESS';
+            gradeEl.className = 'rounded-xs bg-primary/20 border border-primary/60 px-1.5 py-0.5 font-label text-label-sm text-primary';
+          } else if (prot >= 40) {
+            gradeEl.textContent = 'GUARDED';
+            gradeEl.className = 'rounded-xs bg-secondary/20 border border-secondary/60 px-1.5 py-0.5 font-label text-label-sm text-secondary';
+          } else if (prot >= 15) {
+            gradeEl.textContent = 'MODERATE';
+            gradeEl.className = 'rounded-xs bg-tertiary/20 border border-tertiary/50 px-1.5 py-0.5 font-label text-label-sm text-tertiary';
+          } else {
+            gradeEl.textContent = 'CRITICAL';
+            gradeEl.className = 'rounded-xs bg-error/20 border border-error/60 px-1.5 py-0.5 font-label text-label-sm text-error';
+          }
+        }
+
+        // Gauge SVG update (r=50 -> C=314.16) based on gaugeMode
+        const C = 314.16;
+        const baseRing = document.getElementById('gauge-baseline-ring');
+        const riskRing = document.getElementById('gauge-risk-ring');
+        const centerLabel = document.getElementById('gauge-center-label');
+        const centerVal = document.getElementById('gauge-risk-val');
+        if (baseRing) baseRing.setAttribute('stroke-dashoffset', (C * (1 - baseRisk / 100)).toFixed(2));
+        if (riskRing && centerLabel && centerVal) {
+          if (gaugeMode === 'prot') {
+            riskRing.setAttribute('stroke-dashoffset', (C * (1 - prot / 80)).toFixed(2));
+            riskRing.setAttribute('stroke', '#39FF6A');
+            centerLabel.textContent = 'PROTECT';
+            centerVal.textContent = prot.toFixed(1) + '%';
+          } else if (gaugeMode === 'delta') {
+            const pctSaved = baseRisk > 0 ? (delta / baseRisk) * 100 : 0;
+            riskRing.setAttribute('stroke-dashoffset', (C * (1 - pctSaved / 100)).toFixed(2));
+            riskRing.setAttribute('stroke', '#C6F432');
+            centerLabel.textContent = 'SAVED';
+            centerVal.textContent = '-' + delta.toFixed(1) + 'pt';
+          } else {
+            riskRing.setAttribute('stroke-dashoffset', (C * (1 - risk / 100)).toFixed(2));
+            riskRing.setAttribute('stroke', locked === 7 ? '#39FF6A' : (prot >= 21 ? '#C6F432' : '#FFB27A'));
+            centerLabel.textContent = 'RISK';
+            centerVal.textContent = risk.toFixed(1) + '%';
+          }
+        }
+        document.getElementById('gauge-delta-chip').textContent = '-' + delta.toFixed(1) + ' pts vs baseline';
+
+        // Quick Lock-All / Reset button
+        const lockAllBtn = document.getElementById('hero-lock-all-btn');
+        if (lockAllBtn) {
+          lockAllBtn.textContent = locked === 7 ? 'RESET SHIELDS ↺' : 'LOCK ALL 7 ↗';
+        }
+
+        // SENTRY Next Best Shield recommendation button
+        const nextBtn = document.getElementById('sentry-next-shield-btn');
+        const nextLabel = document.getElementById('sentry-next-label');
+        if (nextBtn && nextLabel) {
+          if (nextBest) {
+            const gain = (nextBestW * 0.8).toFixed(1).replace(/\.0$/, '');
+            nextLabel.textContent = 'LOCK NEXT: ' + nextBest.getAttribute('data-short') + ' (+' + gain + '%)';
+            nextBtn.disabled = false;
+            nextBtn.dataset.targetId = nextBest.getAttribute('data-id');
+          } else {
+            nextLabel.textContent = 'ALL 7 SHIELDS ACTIVE ✓';
+            nextBtn.disabled = true;
+            delete nextBtn.dataset.targetId;
+          }
+        }
+
+        const successBand = document.getElementById('success-band');
+        if (successBand) {
+          successBand.hidden = locked !== 7;
+          if (locked === 7) spawnConfetti();
+        }
+
+        const rerunBtn = document.getElementById('rerun-diag-btn');
+        const heroRerunBtn = document.getElementById('hero-rerun-btn');
+        if (rerunBtn) rerunBtn.disabled = locked < 1;
+        if (heroRerunBtn) heroRerunBtn.disabled = locked < 1;
+
+        syncProfilePills();
+        renderVaultAndGrid();
+        updateMascot(prot);
+        renderThreats(prot);
+        return { prot, risk, locked };
+      }
+
+      // Wire Hero interactive controls
+      function setGaugeMode(mode) {
+        gaugeMode = mode;
+        document.querySelectorAll('.gauge-mode-btn').forEach(function (b) {
+          const active = b.getAttribute('data-gauge-mode') === mode;
+          b.classList.toggle('bg-primary', active);
+          b.classList.toggle('text-on-primary', active);
+          b.classList.toggle('text-on-surface-container', !active);
+        });
+        recalc();
+      }
+      document.querySelectorAll('.gauge-mode-btn').forEach(function (b) {
+        b.addEventListener('click', function () { setGaugeMode(b.getAttribute('data-gauge-mode')); });
+      });
+      const heroGaugeTrigger = document.getElementById('hero-gauge-trigger');
+      if (heroGaugeTrigger) {
+        heroGaugeTrigger.addEventListener('click', function () {
+          const modes = ['risk', 'prot', 'delta'];
+          setGaugeMode(modes[(modes.indexOf(gaugeMode) + 1) % modes.length]);
+        });
+      }
+      const heroLockAllBtn = document.getElementById('hero-lock-all-btn');
+      if (heroLockAllBtn) {
+        heroLockAllBtn.addEventListener('click', function () {
+          const all = Array.from(document.querySelectorAll('.shield-item'));
+          const allLocked = all.every(function (el) { return el.classList.contains('ring-primary'); });
+          if (allLocked) {
+            all.forEach(untickShield);
+          } else {
+            all.forEach(function (el) {
+              if (!el.classList.contains('ring-primary')) finalizeLock(el);
+            });
+          }
+        });
+      }
+      const sentryNextBtn = document.getElementById('sentry-next-shield-btn');
+      if (sentryNextBtn) {
+        sentryNextBtn.addEventListener('click', function () {
+          const id = sentryNextBtn.dataset.targetId;
+          if (!id) return;
+          const target = document.querySelector('.shield-item[data-id="' + id + '"]');
+          if (target) lockShield(target);
+        });
+      }
+
+      function untickShield(btn) {
+        btn.classList.remove('ring-primary', 'ring-1', 'border-primary');
+        btn.classList.add('border-outline', 'anim-shield-idle');
+        btn.setAttribute('data-locked', 'false');
+        const state = btn.querySelector('.shield-state');
+        const icon = btn.querySelector('.material-symbols-outlined');
+        if (state) {
+          state.textContent = 'LOCK SHIELD';
+          state.classList.remove('text-primary');
+          state.classList.add('text-on-surface-container');
+        }
+        if (icon) {
+          icon.classList.remove('text-primary');
+          icon.classList.add('text-on-surface-container');
+        }
+        recalc();
+      }
+
+      function lockShield(btn) {
+        if (btn.classList.contains('ring-primary')) return;
+        const w = parseInt(btn.getAttribute('data-weight'), 10);
+        const gain = (w * 0.8).toFixed(1).replace(/\.0$/, '');
+        if (!reducedMotion) {
+          const floatEl = document.createElement('span');
+          floatEl.className = 'anim-float-gain absolute right-3 top-3 font-label text-label-md text-secondary pointer-events-none z-20';
+          floatEl.textContent = '+' + gain + '%';
+          btn.appendChild(floatEl);
+          btn.classList.add('shield-locking');
+          setTimeout(function () {
+            floatEl.remove();
+            finalizeLock(btn);
+          }, 320);
+        } else {
+          finalizeLock(btn);
+        }
+      }
+
+      function finalizeLock(btn) {
+        btn.classList.remove('border-outline', 'anim-shield-idle', 'shield-locking');
+        btn.classList.add('ring-primary', 'ring-1', 'border-primary');
+        btn.setAttribute('data-locked', 'true');
+        const state = btn.querySelector('.shield-state');
+        const icon = btn.querySelector('.material-symbols-outlined');
+        if (state) {
+          state.textContent = '✓ LOCKED';
+          state.classList.add('text-primary');
+          state.classList.remove('text-on-surface-container');
+        }
+        if (icon) {
+          icon.classList.add('text-primary');
+          icon.classList.remove('text-on-surface-container');
+        }
+        recalc();
+      }
+
+      document.querySelectorAll('.shield-item').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (btn.classList.contains('ring-primary')) untickShield(btn);
+          else lockShield(btn);
+        });
+      });
+
+      // Scan sequence
+      function playScanSequence(isRerun, lockedCount, onDone) {
+        const panel = document.getElementById('scan-panel');
+        const log = document.getElementById('scan-log');
+        const bars = document.getElementById('scan-vector-bars');
+        if (!panel || !log || !bars || reducedMotion) {
+          if (onDone) onDone();
+          return;
+        }
+        panel.hidden = false;
+        const lines = isRerun
+          ? ['> re-scoring with ' + lockedCount + ' shields locked...', '> updating vector probabilities...']
+          : ['> loading model...', '> scoring 8 attack vectors...', '> applying expert boost...', '> ranking top 3...'];
+        log.innerHTML = lines.map(function (l) { return '<div>' + l + '</div>'; }).join('');
+        bars.innerHTML = currentData.vectors.map(function (v) {
+          return `
+            <div class="rounded-sm border border-outline bg-surface p-2">
+              <div class="flex justify-between font-label text-label-sm text-on-surface-container">
+                <span class="truncate">${v.name}</span>
+                <span class="text-primary">${v.prob.toFixed(0)}%</span>
+              </div>
+              <div class="mt-1 h-1.5 w-full rounded-full bg-surface-container overflow-hidden">
+                <div class="h-full bg-primary rounded-full" style="width: ${v.prob.toFixed(0)}%;"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        setTimeout(function () {
+          panel.hidden = true;
+          if (onDone) onDone();
+        }, isRerun ? 1400 : 2200);
+      }
+
+      function recordRun(snapshot) {
+        historyList.push({
+          ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          prot: snapshot.prot,
+          risk: snapshot.risk,
+          locked: snapshot.locked
+        });
+        if (historyList.length > 8) historyList.shift();
+        saveHistory(historyList);
+        renderHistoryDots();
+      }
+
+      function renderHistoryDots() {
+        const wrap = document.getElementById('history-dots');
+        const note = document.getElementById('history-note');
+        if (!wrap) return;
+        wrap.innerHTML = historyList.map(function (h, i) {
+          return `<button type="button" data-idx="${i}" title="Run ${i + 1}: ${h.prot.toFixed(1)}% prot, ${h.risk.toFixed(1)}% risk" class="w-3.5 h-3.5 rounded-full border border-primary bg-primary/30 hover:bg-secondary transition-colors"></button>`;
+        }).join('');
+        wrap.querySelectorAll('button').forEach(function (dot) {
+          dot.addEventListener('click', function () {
+            const h = historyList[parseInt(dot.getAttribute('data-idx'), 10)];
+            if (note && h) note.textContent = 'Run at ' + h.ts + ': Protection ' + h.prot.toFixed(1) + '% | Risk ' + h.risk.toFixed(1) + '% (' + h.locked + '/7 shields)';
+          });
+        });
+      }
+
+      // Demo fallback ONLY used if the FastAPI backend (/api/diagnose) is offline
+      const DEMO_FALLBACK_DATA = RESULT_DATA;
+
+      function setOfflineBanner(isOffline) {
+        const banner = document.getElementById('backend-offline-banner');
+        if (banner) banner.hidden = !isOffline;
+      }
+
+      async function handleDiagnosis(isRerun) {
+        // First fetch a real prediction from model.pkl via POST /api/diagnose
+        await window.SENTRY_runDiagnosis(getSelectedInputs());
+        const snap = recalc();
+        const unchangedMsg = document.getElementById('rerun-unchanged-msg');
+        const runDeltaChip = document.getElementById('run-delta-chip');
+
+        if (isRerun && lastRunState.lockedCount !== null && snap.locked === lastRunState.lockedCount) {
+          if (unchangedMsg) unchangedMsg.hidden = false;
+        } else {
+          if (unchangedMsg) unchangedMsg.hidden = true;
+        }
+
+        document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        playScanSequence(isRerun, snap.locked, function () {
+          if (isRerun && lastRunState.risk !== null && runDeltaChip) {
+            const diff = snap.risk - lastRunState.risk;
+            runDeltaChip.textContent = (diff <= 0 ? '' : '+') + diff.toFixed(1) + ' pts vs last run';
+            runDeltaChip.hidden = false;
+          }
+          lastRunState = { prot: snap.prot, risk: snap.risk, lockedCount: snap.locked };
+          recordRun(snap);
+        });
+      }
+
+      // Expose global APIs
+      window.renderResults = function (data) {
+        if (data && data.baselineRisk !== undefined) currentData = data;
+        const snap = recalc();
+        lastRunState = { prot: snap.prot, risk: snap.risk, lockedCount: snap.locked };
+      };
+
+      window.SENTRY_runDiagnosis = async function (inputs) {
+        try {
+          const res = await fetch('/api/diagnose', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(inputs || getSelectedInputs())
+          });
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error('HTTP ' + res.status + ': ' + errText);
+          }
+          const data = await res.json();
+          setOfflineBanner(false);
+          window.renderResults(data);
+          return data;
+        } catch (err) {
+          console.warn('SENTRY backend offline, using fallback demo data:', err);
+          setOfflineBanner(true);
+          window.renderResults(DEMO_FALLBACK_DATA);
+          return DEMO_FALLBACK_DATA;
+        }
+      };
+
+      // Wire buttons
+      document.getElementById('run-diag-btn').addEventListener('click', function () {
+        if (this.disabled) {
+          this.classList.add('anim-shake');
+          setTimeout(() => this.classList.remove('anim-shake'), 380);
+          return;
+        }
+        handleDiagnosis(false);
+      });
+      const runAdvBtn = document.getElementById('run-diag-btn-adv');
+      if (runAdvBtn) {
+        runAdvBtn.addEventListener('click', function () {
+          if (this.disabled) {
+            this.classList.add('anim-shake');
+            setTimeout(() => this.classList.remove('anim-shake'), 380);
+            return;
+          }
+          handleDiagnosis(false);
+        });
+      }
+
+      [document.getElementById('rerun-diag-btn'), document.getElementById('hero-rerun-btn')].forEach(function (b) {
+        if (b) b.addEventListener('click', function () { handleDiagnosis(true); });
+      });
+
+      [document.getElementById('edit-setup-btn'), document.getElementById('bottom-edit-btn')].forEach(function (b) {
+        if (b) b.addEventListener('click', function () {
+          document.getElementById('step-1').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      document.getElementById('start-over-btn').addEventListener('click', function () {
+        document.querySelectorAll('.shield-item').forEach(untickShield);
+        document.getElementById('top-anchor').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      // Enhancement-layer scroll animations (trigger once, respect reduced-motion, safe without JS)
+      if (!reducedMotion && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('js-anim-ready');
+
+        // Tag option chips, stat cards, and shield cards for staggered entrance
+        document.querySelectorAll('.step-block [data-group], .step-block [data-seg]').forEach(function (grp) {
+          Array.from(grp.children).forEach(function (child, i) {
+            child.classList.add('rv-chip');
+            child.style.transitionDelay = Math.min(i * 65, 520) + 'ms';
+          });
+        });
+        document.querySelectorAll('#shields-grid .shield-item').forEach(function (card, i) {
+          card.classList.add('rv-chip');
+          card.style.transitionDelay = Math.min(i * 75, 540) + 'ms';
+        });
+        document.querySelectorAll('#hero-summary-card, #results > div, #results footer, .step-block h2').forEach(function (el) {
+          if (!el.classList.contains('rv-up') && !el.classList.contains('rv-clip')) {
+            el.classList.add(el.tagName === 'H2' ? 'rv-clip' : 'rv-up');
+          }
+        });
+
+        const revealTargets = document.querySelectorAll('.rv-up, .rv-clip, .rv-chip, .rv-svg');
+        const revealObs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              revealObs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+        revealTargets.forEach(function (el) { revealObs.observe(el); });
+
+        // Gauge number count-up once when hero summary card enters view
+        let gaugeCounted = false;
+        const heroCard = document.getElementById('hero-summary-card');
+        if (heroCard) {
+          const gaugeObs = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting && !gaugeCounted) {
+                gaugeCounted = true;
+                const valEl = document.getElementById('gauge-risk-val');
+                const targetNum = valEl ? parseFloat(valEl.textContent) : 0;
+                if (valEl && !isNaN(targetNum) && targetNum > 0) {
+                  const start = performance.now();
+                  const dur = 850;
+                  function tick(now) {
+                    const t = Math.min(1, (now - start) / dur);
+                    const eased = 1 - Math.pow(1 - t, 3);
+                    valEl.textContent = (targetNum * eased).toFixed(1) + '%';
+                    if (t < 1) requestAnimationFrame(tick);
+                  }
+                  requestAnimationFrame(tick);
+                }
+                gaugeObs.unobserve(heroCard);
+              }
+            });
+          }, { threshold: 0.3 });
+          gaugeObs.observe(heroCard);
+        }
+      }
+
+      // Initial render: immediately call real model endpoint (shows offline banner if server is down)
+      const initSnap = recalc();
+      lastRunState = { prot: initSnap.prot, risk: initSnap.risk, lockedCount: initSnap.locked };
+      if (historyList.length === 0) recordRun(initSnap);
+      else renderHistoryDots();
+      updateRunButtonState();
+      window.SENTRY_runDiagnosis(getSelectedInputs());
+    })();
+  </script>
+
+
+</body></html>

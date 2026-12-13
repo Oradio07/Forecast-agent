@@ -1,0 +1,34 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/"
+  to = "/pages/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/about"
+  to = "/pages/about.html"
+  status = 200
+
+[[redirects]]
+  from = "/gateway"
+  to = "/pages/gateway.html"
+  status = 200
+
+[[redirects]]
+  from = "/workflow"
+  to = "/pages/workflow.html"
+  status = 200
+
+[[redirects]]
+  from = "/contact"
+  to = "/pages/contact.html"
+  status = 200
+
+[[redirects]]
+  from = "/app"
+  to = "/pages/app.html"
+  status = 200

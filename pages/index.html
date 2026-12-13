@@ -1,0 +1,2481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bastion — Stay Ahead of the Attack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#39FF6A',
+        'on-primary': '#050B07',
+        'secondary': '#C6F432',
+        'on-secondary': '#050B07',
+        'tertiary': '#FFB27A',
+        'on-tertiary': '#050B07',
+        'mid-green': '#1F7A3A',
+        'on-mid-green': '#FFFFFF',
+        'surface': '#050B07',
+        'on-surface': '#E8E8C6',
+        'surface-container-low': '#0B1F14',
+        'on-surface-container-low': '#E8E8C6',
+        'surface-container': '#151E14',
+        'on-surface-container': '#DBE6D5',
+        'surface-container-high': '#252525',
+        'on-surface-container-high': '#E8E8C6',
+        'surface-cream': '#E8E8C6',
+        'on-surface-cream': '#151E14',
+        'olive': '#474744',
+        'on-olive': '#E8E8C6',
+        'outline': '#536152',
+        'outline-variant': '#253425',
+        'error': '#FF5449',
+        'on-error': '#050B07',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'section-lg': '96px',
+        'page-margin': '40px',
+        'page-margin-mobile': '16px',
+      },
+      fontFamily: {
+        'display': ['"Anton"', 'sans-serif'],
+        'headline': ['"Anton"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Space Grotesk"', 'sans-serif'],
+        'label': ['"JetBrains Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['88px', { lineHeight: '84px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['64px', { lineHeight: '62px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['44px', { lineHeight: '46px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.75px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'micro': '200ms',
+        'reveal': '800ms',
+        'draw-svg': '1200ms',
+        'portal': '1000ms',
+      },
+      transitionDelay: {
+        'micro': '0ms',
+        'reveal': '0ms',
+        'draw-svg': '0ms',
+        'portal': '0ms',
+      },
+      transitionTimingFunction: {
+        'micro': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'reveal': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'draw-svg': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'portal': 'cubic-bezier(0.87, 0, 0.13, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Caveat:wght@600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Space+Grotesk:wght@400;600;700&amp;family=Syne:ital,wght@0,700;1,700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="preload" as="image" href="/static/img/hero-sentry.webp" fetchpriority="high">
+  <link rel="stylesheet" href="/static/css/bastion.css">
+  <style>
+
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .font-accent { font-family: 'Syne', sans-serif; }
+    .font-hand { font-family: 'Caveat', cursive; }
+    @keyframes float-mascot { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-14px) rotate(2deg); } }
+    @keyframes pulse-ring { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.04); opacity: 1; } }
+    @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes orbit-a { 0%, 100% { transform: translate(0px, 0px); } 50% { transform: translate(8px, -10px); } }
+    @keyframes orbit-b { 0%, 100% { transform: translate(0px, 0px); } 50% { transform: translate(-10px, 8px); } }
+    @keyframes marquee-scroll { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
+    @keyframes ribbon-drift { 0%, 100% { transform: translateX(-2%) rotate(-6deg); } 50% { transform: translateX(3%) rotate(-4deg); } }
+    .anim-float { animation: float-mascot 3.6s ease-in-out infinite; }
+    .anim-pulse-ring { animation: pulse-ring 3.2s ease-in-out infinite; }
+    .anim-spin-slow { animation: spin-slow 40s linear infinite; }
+    .anim-orbit-a { animation: orbit-a 4.2s ease-in-out infinite; }
+    .anim-orbit-b { animation: orbit-b 5.1s ease-in-out infinite; }
+    .anim-marquee { display: flex; width: max-content; animation: marquee-scroll 22s linear infinite; }
+    .anim-ribbon { animation: ribbon-drift 8s ease-in-out infinite; }
+    .text-outline-lime { color: transparent; -webkit-text-stroke: 1.5px rgba(198, 244, 50, 0.22); }
+    @keyframes tape-drift-a { 0%, 100% { transform: rotate(-18deg) translateX(0px); } 50% { transform: rotate(-17deg) translateX(18px); } }
+    @keyframes tape-drift-b { 0%, 100% { transform: rotate(14deg) translateX(0px); } 50% { transform: rotate(15deg) translateX(-18px); } }
+    .anim-tape-a { animation: tape-drift-a 9s ease-in-out infinite; }
+    .anim-tape-b { animation: tape-drift-b 11s ease-in-out infinite; }
+    .letter-glitch { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; z-index: 0; }
+    .letter-glitch-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    .reveal-up { opacity: 0; transform: translateY(28px); transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .reveal-up.is-visible { opacity: 1; transform: translateY(0); }
+    @media (prefers-reduced-motion: reduce) {
+      .anim-float, .anim-pulse-ring, .anim-spin-slow, .anim-orbit-a, .anim-orbit-b, .anim-marquee, .anim-ribbon, .anim-tape-a, .anim-tape-b { animation: none !important; }
+      .reveal-up { opacity: 1 !important; transform: none !important; transition: none !important; }
+    }
+  
+
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .font-accent { font-family: 'Syne', sans-serif; }
+    @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.015); } }
+    @keyframes firefly { 0%, 100% { transform: translate(0, 0); opacity: 0.4; } 50% { transform: translate(10px, -14px); opacity: 1; } }
+    @keyframes wave-pulse { 0%, 100% { transform: scaleY(0.7); } 50% { transform: scaleY(1.25); } }
+    .anim-breathe { animation: breathe 4.5s ease-in-out infinite; }
+    .anim-firefly { animation: firefly 3.8s ease-in-out infinite; }
+    .anim-wave { animation: wave-pulse 1.8s ease-in-out infinite; transform-origin: center; }
+    .scanner-container { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; z-index: 0; }
+    .scanner-canvas { display: block; width: 100%; height: 100%; }
+    .reveal-up { opacity: 0; transform: translateY(24px); transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .reveal-up.is-visible { opacity: 1; transform: translateY(0); }
+    @media (prefers-reduced-motion: reduce) {
+      .anim-breathe, .anim-firefly, .anim-wave { animation: none !important; }
+      .reveal-up { opacity: 1 !important; transform: none !important; }
+    }
+  
+
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .font-accent { font-family: 'Syne', sans-serif; }
+    @keyframes ring-pulse { 0%, 100% { box-shadow: 0 0 24px rgba(57,255,106,0.35); transform: scale(1); } 50% { box-shadow: 0 0 48px rgba(198,244,50,0.6); transform: scale(1.03); } }
+    @keyframes hud-drift { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+    @keyframes portal-expand { 0% { transform: scale(0.1); opacity: 0.9; } 100% { transform: scale(3.5); opacity: 1; } }
+    .anim-ring { animation: ring-pulse 2.8s ease-in-out infinite; }
+    .anim-hud { animation: hud-drift 4s ease-in-out infinite; }
+    .anim-portal { animation: portal-expand 0.9s cubic-bezier(0.87, 0, 0.13, 1) forwards; }
+    .reveal-up { opacity: 0; transform: translateY(24px); transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .reveal-up.is-visible { opacity: 1; transform: translateY(0); }
+    .flux-lines-container { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; mix-blend-mode: screen; }
+    .flux-lines-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    @media (prefers-reduced-motion: reduce) {
+      .anim-ring, .anim-hud, .anim-portal { animation: none !important; }
+      .reveal-up { opacity: 1 !important; transform: none !important; }
+    }
+  
+
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .font-accent { font-family: 'Syne', sans-serif; }
+    @keyframes spin-node { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes pulse-node { 0%, 100% { opacity: 0.5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.12); } }
+    .anim-spin-node { animation: spin-node 26s linear infinite; transform-origin: center; }
+    .anim-pulse-node { animation: pulse-node 2.4s ease-in-out infinite; transform-origin: center; }
+    .reveal-up { opacity: 0; transform: translateY(24px); transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .reveal-up.is-visible { opacity: 1; transform: translateY(0); }
+    @media (prefers-reduced-motion: reduce) {
+      .anim-spin-node, .anim-pulse-node { animation: none !important; }
+      .reveal-up { opacity: 1 !important; transform: none !important; }
+    }
+  
+
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .font-accent { font-family: 'Syne', sans-serif; }
+    .font-hand { font-family: 'Caveat', cursive; }
+    @keyframes ripple-out { 0% { transform: scale(0.75); opacity: 0.7; } 100% { transform: scale(1.45); opacity: 0; } }
+    .anim-ripple { animation: ripple-out 3.6s ease-out infinite; }
+    @media (prefers-reduced-motion: reduce) { .anim-ripple { animation: none !important; } }
+  
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    .nav-active { color: #C6F432 !important; border-bottom: 2px solid #C6F432; padding-bottom: 4px; }
+  </style>
+
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-secondary selection:text-on-secondary pt-20">
+
+  <!-- Portal Transition Overlay (navigates to separate /app page) -->
+  <div id="portal-overlay" hidden class="fixed inset-0 z-50 flex items-center justify-center bg-surface">
+    <div class="w-40 h-40 rounded-full border-2 border-primary bg-primary/20 animate-ping"></div>
+    <div class="absolute flex flex-col items-center gap-3 text-center px-6">
+      <span class="font-label text-label-md text-primary uppercase">INITIALIZING SENTRY GATEWAY...</span>
+      <span class="font-headline text-headline-lg text-secondary uppercase">OPENING LIVE /app ADVISOR</span>
+    </div>
+  </div>
+  <div id="agent-portal" hidden class="fixed inset-0 z-50 flex items-center justify-center bg-surface overflow-hidden">
+    <div id="portal-circle" class="w-48 h-48 rounded-full bg-primary/20 border-2 border-primary flex items-center justify-center"></div>
+    <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6 gap-4">
+      <span class="font-label text-label-md text-primary uppercase">GATEWAY_ACTIVE // VISOR LOCK</span>
+      <h2 class="font-headline text-display-lg text-secondary uppercase">LAUNCHING SENTRY AGENT...</h2>
+      <p class="font-body text-body-md text-on-surface max-w-md">
+        Visor lock complete. Opening the live <code class="text-primary">/app</code> advisor...
+      </p>
+      <div class="flex items-center gap-3">
+        <a href="/app" class="rounded-full bg-secondary text-on-secondary px-6 py-2.5 font-label text-label-md uppercase">OPEN /app NOW ↗</a>
+        <button id="close-portal" type="button" class="rounded-full border border-outline bg-surface-container px-6 py-2.5 font-label text-label-md text-on-surface hover:border-primary">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Constant Fixed Top Navigation Shell -->
+  <header class="fixed top-0 inset-x-0 z-50 px-page-margin pt-3 pb-2 bg-surface/90 backdrop-blur-md">
+    <nav id="constant-nav" aria-label="Primary" class="max-w-[1360px] mx-auto flex items-center justify-between rounded-full border border-outline bg-surface-container-low px-5 sm:px-6 py-2.5">
+      <a href="#home" class="flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-primary">
+        <span class="w-3 h-3 rounded-full bg-primary inline-block"></span>
+        <span class="font-headline text-title-lg tracking-wider text-on-surface uppercase">BASTION</span>
+        <span class="font-label text-label-sm text-primary hidden sm:inline">// TRIGON 2.0</span>
+      </a>
+      <ul class="hidden md:flex items-center gap-7">
+        <li><a href="#home" data-nav-sec="home" class="nav-active font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">Home</a></li>
+        <li><a href="#about" data-nav-sec="about" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">About</a></li>
+        <li><a href="#agent" data-nav-sec="agent" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">Agent</a></li>
+        <li><a href="#map" data-nav-sec="map" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">Map</a></li>
+        <li><a href="#contact" data-nav-sec="contact" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">Contact</a></li>
+      </ul>
+      <a href="/app" data-portal-trigger class="inline-flex items-center gap-2 rounded-full bg-secondary text-on-secondary px-5 py-2 font-label text-label-md uppercase tracking-wider transition-transform duration-micro hover:scale-105">
+        <span>ENTER AGENT ↗</span>
+      </a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home" class="border-b border-outline-variant">
+    <!-- 01 // HERO SECTION (IMAGE A + IMAGE B TAPE-M80 + IMAGE C LAYOUT-NEXUS-FUTURE + LETTERGLITCH) -->
+    <section class="relative overflow-hidden px-page-margin pt-10 pb-24 max-w-[1360px] mx-auto">
+      <!-- Interactive WebGL2 LetterGlitch Background -->
+      <div id="letter-glitch-bg" class="letter-glitch" aria-hidden="true">
+        <canvas id="letter-glitch-canvas" class="letter-glitch-canvas"></canvas>
+      </div>
+
+      <!-- Blurred Lime/Green Glow Blobs (from LAYOUT-NEXUS-FUTURE) -->
+      <div aria-hidden="true" class="pointer-events-none absolute top-10 right-16 w-[440px] h-[440px] rounded-full bg-primary/20 blur-3xl"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute -bottom-16 right-40 w-80 h-80 rounded-full bg-secondary/20 blur-3xl"></div>
+
+      <!-- Huge Faint Outlined Vertical Text at Right Edge (from LAYOUT-NEXUS-FUTURE) -->
+      <div aria-hidden="true" class="pointer-events-none hidden lg:flex items-center justify-center absolute -right-10 top-0 bottom-0 z-0 select-none">
+        <span class="font-headline text-[180px] leading-none tracking-tight uppercase text-outline-lime [writing-mode:vertical-rl] rotate-180">
+          BASTION
+        </span>
+      </div>
+
+      <!-- Diagonal Caution-Tape Strips with Depth of Field (from TAPE-M80, recolored to Bastion green/lime) -->
+      <div aria-hidden="true" class="anim-tape-a pointer-events-none absolute top-14 -right-24 w-[680px] py-2 bg-secondary/90 text-on-secondary border-y border-on-secondary z-[15] flex items-center gap-6 overflow-hidden whitespace-nowrap font-label text-label-sm uppercase tracking-widest shadow-lg">
+        <span>// SENTRY ACTIVE</span><span>▲</span><span>TOP 3 THREATS</span><span>▲</span><span>7 SHIELDS</span><span>▲</span><span>BASTION TRIGON 2.0</span><span>▲</span><span>STAY AHEAD</span>
+      </div>
+      <div aria-hidden="true" class="anim-tape-b pointer-events-none absolute bottom-12 -right-16 w-[620px] py-2.5 bg-primary/75 text-on-primary blur-[2px] z-[25] flex items-center gap-6 overflow-hidden whitespace-nowrap font-label text-label-sm uppercase tracking-widest">
+        <span>// PROTECTION UP TO 80%</span><span>▲</span><span>ML BASELINE + EXPERT BOOST</span><span>▲</span><span>SENTRY AI</span><span>▲</span><span>SECURITY ADVISOR</span>
+      </div>
+
+      <div class="grid grid-cols-12 gap-gutter-lg items-center relative z-10">
+        <!-- Left Copy Column (from LAYOUT-NEXUS-FUTURE) -->
+        <div class="col-span-12 lg:col-span-6 flex flex-col gap-6 z-20">
+          <div class="flex items-center gap-4">
+            <span class="font-label text-label-md text-primary uppercase">01 / 05 // CYBER PREVENTION</span>
+            <span class="h-px w-16 bg-outline"></span>
+            <span class="font-label text-label-sm text-on-surface/75">SINCE 2026</span>
+          </div>
+
+          <h1 class="font-headline text-display-xl uppercase text-on-surface text-balance">
+            STAY AHEAD<br>OF THE <span class="font-accent italic text-secondary">ATTACK</span><span class="text-primary">.</span>
+          </h1>
+
+          <p class="font-body text-body-lg text-on-surface-container max-w-prose text-pretty">
+            Know your top 3 threats. Tick 7 shields. Watch your risk drop. Meet <strong class="text-primary">SENTRY</strong>, the AI prevention advisor built for students, freelancers, and small teams without a security department.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <!-- COMPONENT: button-primary -->
+            <a href="#agent" data-portal-trigger data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center gap-2 rounded-full bg-secondary text-on-secondary px-7 py-4 font-label text-label-lg uppercase tracking-wider transition-transform duration-micro ease-micro hover:scale-105 focus-visible:outline-2 focus-visible:outline-primary">
+              <span data-design-text-token="label-lg">ENTER AGENT ↗</span>
+            </a>
+
+            <!-- COMPONENT: button-secondary -->
+            <a href="#map" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center gap-2 rounded-full border border-outline bg-surface-container-low text-on-surface px-7 py-4 font-label text-label-lg uppercase tracking-wider transition-colors duration-micro hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">
+              <span data-design-text-token="label-lg">See how it works</span>
+            </a>
+          </div>
+
+          <!-- Micro Icon & Meta Row -->
+          <div class="flex items-center gap-6 pt-4 border-t border-outline-variant">
+            <div class="flex items-center gap-2 font-label text-label-sm text-on-surface">
+              <span class="material-symbols-outlined text-primary text-lg">radar</span>
+              <span>8 ATTACKS SCORED</span>
+            </div>
+            <div class="flex items-center gap-2 font-label text-label-sm text-on-surface">
+              <span class="material-symbols-outlined text-secondary text-lg">shield</span>
+              <span>7 SHIELDS</span>
+            </div>
+            <div class="flex items-center gap-2 font-label text-label-sm text-on-surface">
+              <span class="material-symbols-outlined text-tertiary text-lg">trending_down</span>
+              <span>UP TO 80% PROTECTION</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Mascot & Loop Orbit Column -->
+        <div class="col-span-12 lg:col-span-6 relative flex items-center justify-center min-h-[520px]">
+          <!-- Pulsing Neon Circle [LOOP] -->
+          <div aria-hidden="true" class="anim-pulse-ring absolute w-80 h-80 rounded-full bg-primary/15 border border-primary/50"></div>
+
+          <!-- Smoothly Blended Hero Image -->
+          <div class="anim-float relative z-20 w-[440px] h-[500px] overflow-hidden" style="-webkit-mask-image: radial-gradient(ellipse 68% 72% at 50% 48%, #000 50%, transparent 95%); mask-image: radial-gradient(ellipse 68% 72% at 50% 48%, #000 50%, transparent 95%);">
+            <img src="/static/img/hero-sentry.webp" alt="Hero visual blended into Bastion neon-green cyber aesthetic" class="w-full h-full object-cover object-top opacity-95">
+            <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-surface/40"></div>
+            <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-r from-surface/75 via-transparent to-surface/50"></div>
+          </div>
+
+          <!-- Orbiting Capability Chips [LOOP] -->
+          <div class="anim-orbit-a absolute top-8 left-4 z-30 rounded-full border border-primary bg-surface-container-low px-4 py-1.5 font-label text-label-md text-primary">
+            [TOP 3 THREATS]
+          </div>
+          <div class="anim-orbit-b absolute bottom-16 left-2 z-30 rounded-full border border-secondary bg-surface-container-low px-4 py-1.5 font-label text-label-md text-secondary">
+            [7 SHIELDS = 80%]
+          </div>
+
+          <!-- Right-Edge Vertical Meta Block (from LAYOUT-NEXUS-FUTURE) -->
+          <div class="hidden xl:flex flex-col items-end gap-2 absolute bottom-4 right-2 z-30 text-right">
+            <span class="font-label text-label-md text-secondary font-semibold">TRIGON 2.0</span>
+            <span class="h-px w-10 bg-outline"></span>
+            <span class="font-label text-label-sm text-on-surface/80 uppercase">SENTRY AI<br>ACTIVE NOW</span>
+            <span class="font-label text-label-sm text-primary">01 —— 05</span>
+          </div>
+
+          <!-- Handwritten Note + Arrow -->
+          <div class="hidden xl:flex flex-col items-end absolute -top-2 right-6 z-30">
+            <span class="font-hand text-title-lg text-tertiary rotate-3">Meet SENTRY!</span>
+            <svg width="48" height="28" viewBox="0 0 48 28" fill="none" aria-hidden="true">
+              <path d="M44 4 C30 6, 18 14, 6 24 M6 24 L14 23 M6 24 L8 16" stroke="#FFB27A" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INFINITE MARQUEE TICKER [LOOP] -->
+    <div class="bg-secondary text-on-secondary py-3 overflow-hidden border-y border-on-secondary">
+      <div class="anim-marquee font-headline text-title-lg uppercase tracking-wider">
+        <span class="mx-6">KNOW YOUR TOP 3 THREATS</span><span class="text-on-secondary">/</span>
+        <span class="mx-6">TICK 7 SHIELDS</span><span class="text-on-secondary">/</span>
+        <span class="mx-6">WATCH YOUR RISK DROP</span><span class="text-on-secondary">/</span>
+        <span class="mx-6">TRIGON 2.0 DOOMSDAY DATA HACKATHON</span><span class="text-on-secondary">/</span>
+        <span class="mx-6">KNOW YOUR TOP 3 THREATS</span><span class="text-on-secondary">/</span>
+        <span class="mx-6">TICK 7 SHIELDS</span><span class="text-on-secondary">/</span>
+        <span class="mx-6">WATCH YOUR RISK DROP</span><span class="text-on-secondary">/</span>
+        <span class="mx-6">TRIGON 2.0 DOOMSDAY DATA HACKATHON</span><span class="text-on-secondary">/</span>
+      </div>
+    </div>
+
+    <!-- 02 // SELECTED FEATURES (CREAM BAND) -->
+    <section class="bg-surface-cream text-on-surface-cream py-section px-page-margin">
+      <div class="max-w-[1360px] mx-auto flex flex-col gap-10">
+        <div class="flex items-center justify-between border-b border-outline pb-4">
+          <div class="flex items-center gap-4">
+            <span class="font-label text-label-md text-on-surface-cream">02 //</span>
+            <h2 class="font-headline text-headline-lg uppercase text-on-surface-cream">CORE CAPABILITIES</h2>
+          </div>
+          <a href="#map" class="font-label text-label-md uppercase text-on-surface-cream hover:underline">ALL WORKFLOW →</a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <!-- Feature 01 -->
+          <article class="reveal-up rounded-lg border border-outline bg-surface text-on-surface overflow-hidden flex flex-col h-full">
+            <div class="overflow-hidden h-52">
+              <img src="/static/img/step-02-field.webp" alt="Radar highlighting top 3 cyber attack vectors" class="w-full h-full object-cover transition-transform duration-reveal hover:scale-105">
+            </div>
+            <div class="p-6 flex flex-col justify-between gap-4 flex-1">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-md text-primary">01 // DIAGNOSE</span>
+                <span class="font-label text-label-md text-secondary">+</span>
+              </div>
+              <h3 class="font-title text-title-lg text-on-surface">TOP 3 THREATS</h3>
+              <p class="font-body text-body-md text-on-surface-container">
+                Tell SENTRY your role, industry, asset, and security tool. Our ML baseline + expert boost ranks your top 3 attack risks.
+              </p>
+              <a href="#agent" class="font-label text-label-md text-primary hover:underline pt-2">RUN DIAGNOSIS ↗</a>
+            </div>
+          </article>
+
+          <!-- Feature 02 -->
+          <article class="reveal-up rounded-lg border border-outline bg-surface text-on-surface overflow-hidden flex flex-col h-full">
+            <div class="overflow-hidden h-52">
+              <img src="/static/img/step-03-protect.webp" alt="Seven glowing hexagonal security shields" class="w-full h-full object-cover transition-transform duration-reveal hover:scale-105">
+            </div>
+            <div class="p-6 flex flex-col justify-between gap-4 flex-1">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-md text-primary">02 // DEFEND</span>
+                <span class="font-label text-label-md text-secondary">+</span>
+              </div>
+              <h3 class="font-title text-title-lg text-on-surface">7 SIMPLE SHIELDS</h3>
+              <p class="font-body text-body-md text-on-surface-container">
+                Tick MFA, patching, EDR, firewall + VPN, 3-2-1 backups, phishing awareness, and a password manager at your own pace.
+              </p>
+              <a href="#agent" class="font-label text-label-md text-primary hover:underline pt-2">EXPLORE SHIELDS ↗</a>
+            </div>
+          </article>
+
+          <!-- Feature 03 -->
+          <article class="reveal-up rounded-lg border border-outline bg-surface text-on-surface overflow-hidden flex flex-col h-full">
+            <div class="overflow-hidden h-52">
+              <img src="/static/img/step-05-tool.webp" alt="Live risk meter dropping to 80 percent protection" class="w-full h-full object-cover transition-transform duration-reveal hover:scale-105">
+            </div>
+            <div class="p-6 flex flex-col justify-between gap-4 flex-1">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-md text-primary">03 // MEASURE</span>
+                <span class="font-label text-label-md text-secondary">+</span>
+              </div>
+              <h3 class="font-title text-title-lg text-on-surface">LIVE RISK DROP</h3>
+              <p class="font-body text-body-md text-on-surface-container">
+                Watch your Protection climb to 80% as shields lock in. Transparently powered by security best-practice heuristics.
+              </p>
+              <a href="#map" class="font-label text-label-md text-primary hover:underline pt-2">SEE THE MATH →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 // SERVICES / STATS BAND (DARK) -->
+    <section class="bg-surface-container-low py-section px-page-margin border-y border-outline">
+      <div class="max-w-[1360px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-gutter-xl">
+        <div class="reveal-up flex flex-col gap-3 border-r border-outline-variant pr-6">
+          <span class="font-label text-label-md text-primary">01 // ML SCORING</span>
+          <p class="font-headline text-display-lg text-secondary tabular-nums">8</p>
+          <h3 class="font-title text-title-lg text-on-surface">ATTACK VECTORS</h3>
+          <p class="font-body text-body-md text-on-surface-container">
+            Scored against your profile starting from a ~50% baseline attack-success probability.
+          </p>
+        </div>
+        <div class="reveal-up flex flex-col gap-3 border-r border-outline-variant pr-6">
+          <span class="font-label text-label-md text-primary">02 // PRACTICAL HABITS</span>
+          <p class="font-headline text-display-lg text-primary tabular-nums">7</p>
+          <h3 class="font-title text-title-lg text-on-surface">CORE PRECAUTIONS</h3>
+          <p class="font-body text-body-md text-on-surface-container">
+            Zero enterprise jargon. Actionable steps any student or small business can apply today.
+          </p>
+        </div>
+        <div class="reveal-up flex flex-col gap-3">
+          <span class="font-label text-label-md text-primary">03 // HEURISTIC CAP</span>
+          <p class="font-headline text-display-lg text-on-surface tabular-nums">80%</p>
+          <h3 class="font-title text-title-lg text-on-surface">MAX PROTECTION</h3>
+          <p class="font-body text-body-md text-on-surface-container">
+            Protection % is a heuristic from security best practices, not learned from the dataset.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 // BIG STATEMENT + HOW IT WORKS TEASER -->
+    <section class="bg-surface py-section px-page-margin">
+      <div class="max-w-[1360px] mx-auto flex flex-col gap-12">
+        <div class="reveal-up">
+          <span class="font-label text-label-md text-primary uppercase block mb-4">04 // BUILT FOR EVERYONE</span>
+          <h2 class="font-headline text-display-lg uppercase text-on-surface max-w-4xl text-balance">
+            EVERYDAY PEOPLE DESERVE CLEAR <span class="font-accent italic text-secondary">DEFENSE</span> WITHOUT A SECURITY TEAM<span class="text-primary">.</span>
+          </h2>
+        </div>
+
+        <!-- 4 Mini Steps Teaser -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-gutter-md items-center pt-6 border-t border-outline">
+          <div class="rounded-md border border-outline bg-surface-container p-5 flex flex-col gap-2">
+            <span class="font-label text-label-sm text-primary">STEP 01</span>
+            <p class="font-title text-title-md text-on-surface">Tell Your Setup</p>
+            <p class="font-body text-body-md text-on-surface-container">Role, industry &amp; tools</p>
+          </div>
+          <div class="rounded-md border border-outline bg-surface-container p-5 flex flex-col gap-2">
+            <span class="font-label text-label-sm text-primary">STEP 02</span>
+            <p class="font-title text-title-md text-on-surface">Score 8 Attacks</p>
+            <p class="font-body text-body-md text-on-surface-container">ML baseline + boost</p>
+          </div>
+          <div class="rounded-md border border-outline bg-surface-container p-5 flex flex-col gap-2">
+            <span class="font-label text-label-sm text-primary">STEP 03</span>
+            <p class="font-title text-title-md text-on-surface">Tick 7 Shields</p>
+            <p class="font-body text-body-md text-on-surface-container">MFA, backups, EDR &amp; more</p>
+          </div>
+          <a href="#map" class="rounded-md border border-secondary bg-secondary text-on-secondary p-5 flex flex-col justify-between gap-2 transition-transform duration-micro hover:scale-105">
+            <span class="font-label text-label-sm uppercase">STEP 04</span>
+            <p class="font-title text-title-md uppercase">Explore Full Map →</p>
+            <p class="font-body text-body-md">See the 5-step workflow</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 // FINAL CTA BAND -->
+    <section class="bg-surface-cream text-on-surface-cream py-section px-page-margin">
+      <div class="max-w-[1360px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+        <div>
+          <span class="font-label text-label-md uppercase text-on-surface-cream block mb-2">05 // READY TO START?</span>
+          <h2 class="font-headline text-display-lg uppercase text-on-surface-cream">
+            MEET SENTRY &amp; DROP YOUR <span class="italic">RISK</span>.
+          </h2>
+        </div>
+        <a href="#agent" data-portal-trigger class="inline-flex items-center gap-3 rounded-full bg-surface text-primary px-8 py-4 font-label text-label-lg uppercase tracking-wider transition-transform duration-micro hover:scale-105">
+          <span>ENTER AGENT ↗</span>
+        </a>
+      </div>
+    </section>
+  </section>
+    <section id="about" class="border-b border-outline-variant">
+    <!-- 01 // ABOUT HERO -->
+    <section class="relative overflow-hidden px-page-margin pt-12 pb-16 max-w-[1360px] mx-auto grid grid-cols-12 gap-gutter-xl items-center">
+      <!-- Interactive WebGL2 Scanner Background -->
+      <div id="scanner-bg" class="scanner-container" aria-hidden="true">
+        <canvas id="scanner-canvas" class="scanner-canvas"></canvas>
+      </div>
+
+      <div class="col-span-12 lg:col-span-6 flex flex-col gap-6 relative z-10">
+        <span class="font-label text-label-md text-primary uppercase">02 / 05 // ABOUT BASTION</span>
+        <h1 class="font-headline text-display-xl uppercase text-on-surface text-balance">
+          WE BUILD FROM <span class="font-accent italic text-secondary">CURIOSITY</span><span class="text-primary">.</span>
+        </h1>
+        <p class="font-body text-body-lg text-on-surface-container max-w-prose">
+          Born at the <strong class="text-primary">TRIGON 2.0 Doomsday Data Hackathon</strong>, Bastion turns complex cyber-threat intelligence into a calm, honest, 7-step prevention ritual for everyday people.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <span class="rounded-full border border-outline bg-surface-container-low px-4 py-1.5 font-label text-label-md text-tertiary">STUDENTS</span>
+          <span class="rounded-full border border-outline bg-surface-container-low px-4 py-1.5 font-label text-label-md text-primary">FREELANCERS</span>
+          <span class="rounded-full border border-outline bg-surface-container-low px-4 py-1.5 font-label text-label-md text-secondary">SMALL BUSINESSES</span>
+        </div>
+      </div>
+
+      <!-- Blended SENTRY Arena Scene [LOOP] -->
+      <div class="col-span-12 lg:col-span-6 relative z-10 flex items-center justify-center">
+        <!-- Soft Ambient Glow -->
+        <div aria-hidden="true" class="pointer-events-none absolute inset-6 rounded-full bg-primary/15 blur-3xl"></div>
+
+        <div class="relative w-full h-[430px] overflow-hidden">
+          <img src="/static/img/about-sentinel.webp" class="cyber-green-img w-full h-full object-cover" loading="lazy" decoding="async" alt="Cyber-security sentinel in a neon green cat-ear helmet behind a chain-link arena fence" class="anim-breathe w-full h-full object-cover object-top mix-blend-lighten" style="-webkit-mask-image: radial-gradient(ellipse 74% 76% at 52% 46%, #000 42%, rgba(0,0,0,0.65) 68%, transparent 95%); mask-image: radial-gradient(ellipse 74% 76% at 52% 46%, #000 42%, rgba(0,0,0,0.65) 68%, transparent 95%);">
+
+          <!-- Ambient Firefly Dots [LOOP] -->
+          <span aria-hidden="true" class="anim-firefly absolute top-16 left-16 w-2.5 h-2.5 rounded-full bg-secondary"></span>
+          <span aria-hidden="true" class="anim-firefly absolute bottom-24 right-20 w-2 h-2 rounded-full bg-tertiary" style="animation-delay: 1.2s;"></span>
+
+          <!-- Subtle floating HUD caption -->
+          <div class="absolute bottom-2 inset-x-4 flex items-center justify-between font-label text-label-sm text-on-surface/80">
+            <span>SCENE_02 // GUARDIAN ON STANDBY</span>
+            <span class="text-primary">#ACTIVE_DEFENSE</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 // OUR STORY + COUNT-UP STATS -->
+    <section class="bg-surface-container-low border-y border-outline py-section px-page-margin">
+      <div class="max-w-[1360px] mx-auto grid grid-cols-12 gap-gutter-xl items-center">
+        <div class="col-span-12 lg:col-span-7 reveal-up">
+          <span class="font-label text-label-md text-primary uppercase block mb-3">02 // WHY WE BUILT THIS</span>
+          <p class="font-body text-headline-md text-on-surface leading-snug text-pretty">
+            Most security tools assume you already have a SOC team. We built <span class="text-secondary">SENTRY</span> so anyone can spot their top 3 risks in under two minutes and lock in 7 proven shields.
+          </p>
+        </div>
+        <div class="col-span-12 lg:col-span-5 grid grid-cols-3 gap-4 reveal-up">
+          <div class="rounded-md border border-outline bg-surface p-4 text-center">
+            <p class="font-headline text-headline-lg text-primary tabular-nums">8</p>
+            <p class="font-label text-label-sm text-on-surface mt-1">ATTACKS</p>
+          </div>
+          <div class="rounded-md border border-outline bg-surface p-4 text-center">
+            <p class="font-headline text-headline-lg text-secondary tabular-nums">7</p>
+            <p class="font-label text-label-sm text-on-surface mt-1">SHIELDS</p>
+          </div>
+          <div class="rounded-md border border-outline bg-surface p-4 text-center">
+            <p class="font-headline text-headline-lg text-tertiary tabular-nums">80%</p>
+            <p class="font-label text-label-sm text-on-surface mt-1">MAX GUARD</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 // WHAT INSPIRES US (CREAM BAND + ICON DOCK SWITCHER) -->
+    <section class="bg-surface-cream text-on-surface-cream py-section px-page-margin">
+      <div class="max-w-[1360px] mx-auto flex flex-col gap-8">
+        <div class="flex items-center justify-between border-b border-outline pb-4">
+          <h2 class="font-headline text-headline-lg uppercase text-on-surface-cream">03 // WHAT INSPIRES US</h2>
+          <span id="insp-counter" class="font-label text-label-md text-on-surface-cream">01 / 05</span>
+        </div>
+
+        <!-- Active Inspiration Poster Card -->
+        <div id="insp-card" class="rounded-xl border border-outline bg-surface text-on-surface p-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-7 flex flex-col gap-4">
+            <span id="insp-tag" class="font-label text-label-md text-primary uppercase">#001 // INSPIRATION</span>
+            <h3 id="insp-title" class="font-headline text-display-lg uppercase text-secondary">HACKER CULTURE</h3>
+            <p id="insp-desc" class="font-body text-body-lg text-on-surface-container max-w-prose">
+              Curiosity, ethical tinkering, and demystifying how systems actually break—turned into plain-English prevention for everyone.
+            </p>
+          </div>
+          <div class="md:col-span-5 flex items-center justify-center">
+            <div class="w-48 h-48 rounded-full border-2 border-primary bg-surface-container-low flex items-center justify-center">
+              <span id="insp-icon" class="material-symbols-outlined text-primary text-6xl">terminal</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Icon Dock Switcher (REF-08 style) -->
+        <div class="grid grid-cols-5 gap-3" role="tablist" aria-label="Inspirations">
+          <button type="button" data-insp="0" class="insp-tab rounded-lg border-2 border-on-surface-cream bg-surface text-secondary py-3 px-4 flex flex-col items-center gap-1 font-label text-label-sm uppercase">
+            <span class="material-symbols-outlined">terminal</span>
+            <span>Hacker Culture</span>
+          </button>
+          <button type="button" data-insp="1" class="insp-tab rounded-lg border border-outline bg-surface-cream text-on-surface-cream py-3 px-4 flex flex-col items-center gap-1 font-label text-label-sm uppercase hover:bg-surface hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined">sports_esports</span>
+            <span>Indie Games</span>
+          </button>
+          <button type="button" data-insp="2" class="insp-tab rounded-lg border border-outline bg-surface-cream text-on-surface-cream py-3 px-4 flex flex-col items-center gap-1 font-label text-label-sm uppercase hover:bg-surface hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined">computer</span>
+            <span>Retro Terminals</span>
+          </button>
+          <button type="button" data-insp="3" class="insp-tab rounded-lg border border-outline bg-surface-cream text-on-surface-cream py-3 px-4 flex flex-col items-center gap-1 font-label text-label-sm uppercase hover:bg-surface hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined">science</span>
+            <span>Sci-Fi Labs</span>
+          </button>
+          <button type="button" data-insp="4" class="insp-tab rounded-lg border border-outline bg-surface-cream text-on-surface-cream py-3 px-4 flex flex-col items-center gap-1 font-label text-label-sm uppercase hover:bg-surface hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined">public</span>
+            <span>Open Source</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 // PRINCIPLES + WAVEFORM BAND -->
+    <section class="bg-surface py-section px-page-margin">
+      <div class="max-w-[1360px] mx-auto flex flex-col gap-10">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+          <div class="reveal-up rounded-lg border border-outline bg-surface-container-low p-6 flex flex-col gap-3">
+            <span class="font-label text-label-md text-secondary">01 // CLARITY OVER FEAR</span>
+            <h3 class="font-title text-title-lg text-on-surface">No Doomscrolling</h3>
+            <p class="font-body text-body-md text-on-surface-container">We show the 3 threats that matter to your setup and the exact 7 habits that reduce them.</p>
+          </div>
+          <div class="reveal-up rounded-lg border border-outline bg-surface-container-low p-6 flex flex-col gap-3">
+            <span class="font-label text-label-md text-primary">02 // HONEST MATH</span>
+            <h3 class="font-title text-title-lg text-on-surface">Transparent Heuristics</h3>
+            <p class="font-body text-body-md text-on-surface-container">Protection % is a heuristic from security best practices, not learned from the dataset.</p>
+          </div>
+          <div class="reveal-up rounded-lg border border-outline bg-surface-container-low p-6 flex flex-col gap-3">
+            <span class="font-label text-label-md text-tertiary">03 // BUILT FOR SPEED</span>
+            <h3 class="font-title text-title-lg text-on-surface">2-Minute Action</h3>
+            <p class="font-body text-body-md text-on-surface-container">Designed for students, freelancers, and small businesses who need answers now.</p>
+          </div>
+        </div>
+
+        <!-- Glowing Waveform Banner -->
+        <div class="rounded-xl border border-primary bg-surface-container-low p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div>
+            <span class="font-label text-label-sm text-primary uppercase">SIGNAL // DEFENSE WITH PURPOSE</span>
+            <h3 class="font-accent italic text-headline-lg text-secondary mt-1">SECURITY THAT FEELS HUMAN.</h3>
+          </div>
+          <div class="flex items-center gap-2 h-12" aria-hidden="true">
+            <span class="anim-wave w-2 h-6 bg-primary rounded-full"></span>
+            <span class="anim-wave w-2 h-10 bg-secondary rounded-full" style="animation-delay: 0.2s;"></span>
+            <span class="anim-wave w-2 h-8 bg-primary rounded-full" style="animation-delay: 0.4s;"></span>
+            <span class="anim-wave w-2 h-12 bg-secondary rounded-full" style="animation-delay: 0.6s;"></span>
+            <span class="anim-wave w-2 h-6 bg-primary rounded-full" style="animation-delay: 0.8s;"></span>
+            <span class="anim-wave w-2 h-9 bg-secondary rounded-full" style="animation-delay: 1s;"></span>
+          </div>
+          <a href="#agent" class="inline-flex items-center gap-2 rounded-full bg-secondary text-on-secondary px-6 py-3 font-label text-label-md uppercase">
+            <span>ENTER AGENT ↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </section>
+    <section id="agent" class="border-b border-outline-variant">
+    <!-- 01 // CINEMATIC GATEWAY HERO (REF-09 + FluxLines) -->
+    <section class="relative overflow-hidden px-page-margin pt-10 pb-20 max-w-[1360px] mx-auto">
+      <div id="hero-gateway-box" class="rounded-xl border border-outline bg-surface overflow-hidden relative min-h-[540px] grid grid-cols-12 items-center">
+        <!-- Subtle Base Atmospheric Glow -->
+        <div class="absolute inset-0 bg-gradient-to-br from-surface via-surface-container-low/60 to-surface pointer-events-none"></div>
+
+        <!-- Right-Hand Recolored SENTRY Character (Seamless Edge Blend) -->
+        <div class="hidden lg:block absolute inset-y-0 right-0 w-[64%] pointer-events-none select-none z-[2]" style="-webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.85) 28%, black 58%, rgba(0,0,0,0.7) 92%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.85) 28%, black 58%, rgba(0,0,0,0.7) 92%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%); mask-composite: intersect;">
+          <img src="/static/img/gateway-sentry.webp" class="cyber-green-img w-full h-full object-cover" decoding="async" alt="Recolored hooded SENTRY sentinel with glowing green pixel visor eyes among bioluminescent green flora" class="w-full h-full object-cover object-center opacity-95">
+          <div class="absolute inset-0 bg-gradient-to-r from-surface via-surface/35 to-transparent"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-surface/90 via-transparent to-surface/60"></div>
+        </div>
+
+        <!-- FluxLines WebGL2 Animation (Hero Section Only) -->
+        <div id="flux-lines-hero" class="flux-lines-container z-[5]">
+          <canvas id="flux-lines-canvas" class="flux-lines-canvas" aria-hidden="true"></canvas>
+        </div>
+
+        <!-- Drifting HUD Chips [LOOP] -->
+        <div class="anim-hud hidden lg:flex items-center gap-2 absolute top-6 right-6 z-10 rounded-full border border-primary bg-surface/85 px-4 py-1.5 font-label text-label-sm text-primary">
+          <span class="w-2 h-2 rounded-full bg-primary"></span>
+          <span>AGENT_SENTRY // STATUS: READY</span>
+        </div>
+
+        <!-- Foreground Gateway Copy & CTA -->
+        <div class="relative z-10 col-span-12 lg:col-span-6 p-10 md:p-14 flex flex-col gap-6">
+          <span class="font-label text-label-md text-primary uppercase">03 / 05 // CYBER LAB GATEWAY</span>
+          <h1 class="font-headline text-display-xl uppercase text-on-surface">
+            MEET <span class="font-accent italic text-secondary">SENTRY</span><span class="text-primary">.</span>
+          </h1>
+          <p class="font-body text-body-lg text-on-surface max-w-lg">
+            Tell it your setup. It finds your top 3 threats. You tick 7 shields.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-5 pt-2">
+            <button type="button" data-launch-portal class="anim-ring inline-flex items-center gap-3 rounded-full bg-secondary text-on-secondary px-9 py-5 font-label text-label-lg uppercase tracking-wider transition-transform duration-micro hover:scale-105 focus-visible:outline-2 focus-visible:outline-primary">
+              <span>ENTER AGENT ↗</span>
+            </button>
+            <a href="#map" class="font-label text-label-md uppercase text-on-surface hover:text-primary underline underline-offset-4">
+              See how it works →
+            </a>
+          </div>
+          <p class="font-label text-label-sm text-on-surface/75">
+            Opens the live SENTRY advisor powered by FastAPI + model.pkl.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 // 3 ANIMATED PREVIEW MOCKUPS -->
+    <section class="bg-surface-cream text-on-surface-cream py-section px-page-margin">
+      <div class="max-w-[1360px] mx-auto flex flex-col gap-10">
+        <div class="flex items-center justify-between border-b border-outline pb-4">
+          <h2 class="font-headline text-headline-lg uppercase text-on-surface-cream">02 // INSIDE THE STREAMLIT AGENT</h2>
+          <span class="font-label text-label-md text-on-surface-cream">3-STEP FLOW</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <!-- Preview 1 -->
+          <article class="reveal-up rounded-lg border border-outline bg-surface text-on-surface p-6 flex flex-col gap-4 h-full">
+            <div class="flex items-center justify-between border-b border-outline-variant pb-3">
+              <span class="font-label text-label-md text-primary">01 // YOUR SETUP</span>
+              <span class="material-symbols-outlined text-primary">tune</span>
+            </div>
+            <h3 class="font-title text-title-lg text-on-surface">Profile Snapshot</h3>
+            <div class="rounded border border-outline-variant bg-surface-container-low p-4 flex flex-col gap-2 font-label text-label-sm">
+              <div class="flex justify-between"><span class="text-on-surface/75">ROLE:</span><span class="text-secondary">Employee</span></div>
+              <div class="flex justify-between"><span class="text-on-surface/75">ASSET:</span><span class="text-on-surface">Cloud &amp; Accounts</span></div>
+              <div class="flex justify-between"><span class="text-on-surface/75">TOOL:</span><span class="text-primary">Basic Antivirus</span></div>
+            </div>
+          </article>
+
+          <!-- Preview 2 -->
+          <article class="reveal-up rounded-lg border border-outline bg-surface text-on-surface p-6 flex flex-col gap-4 h-full">
+            <div class="flex items-center justify-between border-b border-outline-variant pb-3">
+              <span class="font-label text-label-md text-secondary">02 // TOP 3 ATTACKS</span>
+              <span class="material-symbols-outlined text-secondary">warning</span>
+            </div>
+            <h3 class="font-title text-title-lg text-on-surface">Ranked Threat Vectors</h3>
+            <div class="rounded border border-outline-variant bg-surface-container-low p-4 flex flex-col gap-2 font-label text-label-sm">
+              <div class="flex justify-between"><span class="text-error">#1 Phishing</span><span class="text-error tabular-nums">HIGH</span></div>
+              <div class="flex justify-between"><span class="text-tertiary">#2 Brute Force</span><span class="text-tertiary tabular-nums">ELEVATED</span></div>
+              <div class="flex justify-between"><span class="text-primary">#3 Ransomware</span><span class="text-primary tabular-nums">MODERATE</span></div>
+            </div>
+          </article>
+
+          <!-- Preview 3 -->
+          <article class="reveal-up rounded-lg border border-outline bg-surface text-on-surface p-6 flex flex-col gap-4 h-full">
+            <div class="flex items-center justify-between border-b border-outline-variant pb-3">
+              <span class="font-label text-label-md text-primary">03 // LIVE RISK METER</span>
+              <span class="material-symbols-outlined text-primary">verified_user</span>
+            </div>
+            <h3 class="font-title text-title-lg text-on-surface">7 Precautions → 80%</h3>
+            <div class="rounded border border-outline-variant bg-surface-container-low p-4 flex flex-col gap-3">
+              <div class="flex justify-between font-label text-label-sm">
+                <span>PROTECTION</span>
+                <span class="text-primary tabular-nums">0% → 80%</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-surface-container overflow-hidden border border-outline">
+                <div class="h-full w-4/5 bg-primary rounded-full"></div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 // INTERACTIVE 7-SHIELD ROW (0% -> 80%) -->
+    <section class="bg-surface-container-low py-section px-page-margin border-t border-outline">
+      <div class="max-w-[1360px] mx-auto flex flex-col gap-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span class="font-label text-label-md text-primary uppercase">03 // INTERACTIVE PREVIEW</span>
+            <h2 class="font-headline text-headline-lg uppercase text-on-surface mt-1">TICK THE 7 SHIELDS</h2>
+          </div>
+          <div class="flex items-center gap-4">
+            <span class="font-label text-label-md text-on-surface">PROTECTION LEVEL:</span>
+            <span id="shield-pct" class="font-headline text-headline-lg text-secondary tabular-nums">0%</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3" id="shield-grid">
+          <button type="button" data-shield class="shield-btn rounded-lg border border-outline bg-surface p-4 flex flex-col items-start gap-2 text-left transition-colors hover:border-primary">
+            <span class="material-symbols-outlined text-on-surface/60">passkey</span>
+            <span class="font-label text-label-sm text-on-surface">01 // MFA</span>
+          </button>
+          <button type="button" data-shield class="shield-btn rounded-lg border border-outline bg-surface p-4 flex flex-col items-start gap-2 text-left transition-colors hover:border-primary">
+            <span class="material-symbols-outlined text-on-surface/60">system_update_alt</span>
+            <span class="font-label text-label-sm text-on-surface">02 // PATCHING</span>
+          </button>
+          <button type="button" data-shield class="shield-btn rounded-lg border border-outline bg-surface p-4 flex flex-col items-start gap-2 text-left transition-colors hover:border-primary">
+            <span class="material-symbols-outlined text-on-surface/60">security</span>
+            <span class="font-label text-label-sm text-on-surface">03 // AV / EDR</span>
+          </button>
+          <button type="button" data-shield class="shield-btn rounded-lg border border-outline bg-surface p-4 flex flex-col items-start gap-2 text-left transition-colors hover:border-primary">
+            <span class="material-symbols-outlined text-on-surface/60">vpn_lock</span>
+            <span class="font-label text-label-sm text-on-surface">04 // FIREWALL+VPN</span>
+          </button>
+          <button type="button" data-shield class="shield-btn rounded-lg border border-outline bg-surface p-4 flex flex-col items-start gap-2 text-left transition-colors hover:border-primary">
+            <span class="material-symbols-outlined text-on-surface/60">backup</span>
+            <span class="font-label text-label-sm text-on-surface">05 // 3-2-1 BACKUP</span>
+          </button>
+          <button type="button" data-shield class="shield-btn rounded-lg border border-outline bg-surface p-4 flex flex-col items-start gap-2 text-left transition-colors hover:border-primary">
+            <span class="material-symbols-outlined text-on-surface/60">phishing</span>
+            <span class="font-label text-label-sm text-on-surface">06 // ANTI-PHISH</span>
+          </button>
+          <button type="button" data-shield class="shield-btn rounded-lg border border-outline bg-surface p-4 flex flex-col items-start gap-2 text-left transition-colors hover:border-primary">
+            <span class="material-symbols-outlined text-on-surface/60">password</span>
+            <span class="font-label text-label-sm text-on-surface">07 // PASS MGR</span>
+          </button>
+        </div>
+
+        <p class="font-label text-label-sm text-primary">
+          Protection % is a heuristic from security best practices, not learned from the dataset.
+        </p>
+      </div>
+    </section>
+  </section>
+    <section id="map" class="border-b border-outline-variant">
+  <main class="min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- 01 // WINDING WORKFLOW MAP (Adapted from reference in Bastion tokens) -->
+    <section class="relative overflow-hidden px-page-margin pt-12 pb-16 max-w-[1360px] mx-auto">
+      <!-- Top Editorial Header (Left Title + Right Summary) -->
+      <div class="grid grid-cols-12 gap-gutter-lg items-end mb-8 relative z-20">
+        <div class="col-span-12 lg:col-span-8">
+          <span class="font-label text-label-md text-primary uppercase block mb-2">04 / 05 // SYSTEM WORKFLOW MAP</span>
+          <h1 class="font-headline text-display-xl uppercase text-on-surface text-balance">
+            FIVE STEPS, THEN<br>STEADY <span class="font-accent italic text-secondary">GUARD</span><span class="text-primary">.</span>
+          </h1>
+        </div>
+        <div class="col-span-12 lg:col-span-4 lg:pb-2">
+          <p class="font-body text-body-md text-on-surface-container">
+            We take your 30-second setup profile, score 8 real attack vectors, and lock in 7 practical shields for up to 80% protection.
+          </p>
+        </div>
+      </div>
+
+      <!-- Decorative Curled Cyber-Tape Ribbons (Left & Right Edges, Bastion Lime/Green) -->
+      <svg viewBox="0 0 220 280" class="hidden xl:block pointer-events-none absolute left-0 top-[420px] w-44 h-56 z-10 opacity-90" aria-hidden="true">
+        <path d="M-10,30 C95,10 135,70 75,130 C25,180 140,210 110,255 C85,280 20,260 -10,275" fill="none" stroke="#C6F432" stroke-width="22" stroke-linecap="round"></path>
+        <path d="M-10,30 C95,10 135,70 75,130 C25,180 140,210 110,255 C85,280 20,260 -10,275" fill="none" stroke="#050B07" stroke-width="2" stroke-dasharray="10 14"></path>
+      </svg>
+      <svg viewBox="0 0 240 240" class="hidden xl:block pointer-events-none absolute right-0 top-[210px] w-52 h-52 z-10 opacity-90" aria-hidden="true">
+        <path d="M250,40 C170,80 110,15 80,65 C55,105 135,125 115,85 C100,55 45,95 65,145 C85,195 185,195 250,230" fill="none" stroke="#39FF6A" stroke-width="20" stroke-linecap="round"></path>
+        <path d="M250,40 C170,80 110,15 80,65 C55,105 135,125 115,85 C100,55 45,95 65,145 C85,195 185,195 250,230" fill="none" stroke="#050B07" stroke-width="2" stroke-dasharray="8 12"></path>
+      </svg>
+
+      <!-- Winding Path + 5 Numbered Nodes Canvas -->
+      <div class="relative mx-auto max-w-[1100px] min-h-[980px] z-20">
+        <!-- Continuous Winding SVG Path with Loop & Arrowhead -->
+        <svg viewBox="0 0 1100 980" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="bastionPathGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#C6F432"></stop>
+              <stop offset="35%" stop-color="#39FF6A"></stop>
+              <stop offset="100%" stop-color="#39FF6A" stop-opacity="0.7"></stop>
+            </linearGradient>
+          </defs>
+          <!-- Outer soft glow track -->
+          <path d="M -40,85 C 120,25 320,55 375,145 C 455,275 495,380 420,460 C 345,540 230,485 270,395 C 310,305 495,415 655,545 C 745,620 685,720 610,775 C 520,840 675,925 835,935 C 960,945 1040,955 1140,960" fill="none" stroke="rgba(57,255,106,0.16)" stroke-width="14" stroke-linecap="round"></path>
+          <!-- Crisp main winding line -->
+          <path d="M -40,85 C 120,25 320,55 375,145 C 455,275 495,380 420,460 C 345,540 230,485 270,395 C 310,305 495,415 655,545 C 745,620 685,720 610,775 C 520,840 675,925 835,935 C 960,945 1040,955 1140,960" fill="none" stroke="url(#bastionPathGrad)" stroke-width="3" stroke-linecap="round"></path>
+          <!-- Animated traveling pulse along the path -->
+          <path d="M -40,85 C 120,25 320,55 375,145 C 455,275 495,380 420,460 C 345,540 230,485 270,395 C 310,305 495,415 655,545 C 745,620 685,720 610,775 C 520,840 675,925 835,935 C 960,945 1040,955 1140,960" fill="none" stroke="#C6F432" stroke-width="4" stroke-dasharray="28 140" stroke-linecap="round">
+            <animate attributeName="stroke-dashoffset" from="0" to="-336" dur="6s" repeatCount="indefinite"></animate>
+          </path>
+          <!-- Directional Arrowhead before Node 03 -->
+          <polygon points="602,494 620,515 595,512" fill="#C6F432"></polygon>
+        </svg>
+
+        <!-- NODE 01 (Top-Left Curve, Text Right) -->
+        <div class="relative md:absolute md:left-[375px] md:top-[105px] flex items-start gap-5 mb-8 md:mb-0 max-w-sm">
+          <button type="button" data-step="0" class="map-node shrink-0 w-14 h-14 rounded-full bg-surface-container-low border-2 border-secondary text-secondary font-headline text-title-lg flex items-center justify-center ring-4 ring-surface transition-transform duration-micro hover:scale-110">
+            01
+          </button>
+          <div class="pt-1">
+            <h2 class="font-headline text-headline-lg uppercase text-on-surface">TELL SETUP</h2>
+            <p class="font-body text-body-md text-on-surface-container mt-1">
+              Answer 5 quick inputs in SENTRY: your role, industry, target asset, location, and current security tool.
+            </p>
+          </div>
+        </div>
+
+        <!-- NODE 02 (Middle-Left Above Loop, Text Right) -->
+        <div class="relative md:absolute md:left-[425px] md:top-[305px] flex items-start gap-5 mb-8 md:mb-0 max-w-sm">
+          <button type="button" data-step="1" class="map-node shrink-0 w-14 h-14 rounded-full bg-surface-container-low border-2 border-outline text-primary font-headline text-title-lg flex items-center justify-center ring-4 ring-surface transition-transform duration-micro hover:scale-110 hover:border-primary">
+            02
+          </button>
+          <div class="pt-1">
+            <h2 class="font-headline text-headline-lg uppercase text-on-surface">SCORE 8 ATTACKS</h2>
+            <p class="font-body text-body-md text-on-surface-container mt-1">
+              Our ML pipeline scores 8 cyber-attack vectors and establishes your honest baseline risk (~50% mean).
+            </p>
+          </div>
+        </div>
+
+        <!-- NODE 03 (Middle-Right Below Arrow, Text Left) -->
+        <div class="relative md:absolute md:left-[335px] md:top-[525px] flex flex-row-reverse md:flex-row items-start gap-5 mb-8 md:mb-0 max-w-sm md:text-right">
+          <div class="pt-1">
+            <h2 class="font-headline text-headline-lg uppercase text-on-surface">RANK TOP 3</h2>
+            <p class="font-body text-body-md text-on-surface-container mt-1">
+              Domain-weighted +0.20 expert boost surfaces the top 3 threats tailored to your exact setup.
+            </p>
+          </div>
+          <button type="button" data-step="2" class="map-node shrink-0 w-14 h-14 rounded-full bg-surface-container-low border-2 border-outline text-primary font-headline text-title-lg flex items-center justify-center ring-4 ring-surface transition-transform duration-micro hover:scale-110 hover:border-primary">
+            03
+          </button>
+        </div>
+
+        <!-- NODE 04 (Lower-Center Curve, Text Left) -->
+        <div class="relative md:absolute md:left-[265px] md:top-[735px] flex flex-row-reverse md:flex-row items-start gap-5 mb-8 md:mb-0 max-w-sm md:text-right">
+          <div class="pt-1">
+            <h2 class="font-headline text-headline-lg uppercase text-on-surface">TICK 7 SHIELDS</h2>
+            <p class="font-body text-body-md text-on-surface-container mt-1">
+              Toggle MFA, auto-patching, AV/EDR, firewall + VPN, 3-2-1 backups, anti-phish, and password manager.
+            </p>
+          </div>
+          <button type="button" data-step="3" class="map-node shrink-0 w-14 h-14 rounded-full bg-surface-container-low border-2 border-outline text-primary font-headline text-title-lg flex items-center justify-center ring-4 ring-surface transition-transform duration-micro hover:scale-110 hover:border-primary">
+            04
+          </button>
+        </div>
+
+        <!-- NODE 05 (Bottom-Right Exit Curve, Text Right) -->
+        <div class="relative md:absolute md:left-[750px] md:top-[825px] flex items-start gap-5 mb-8 md:mb-0 max-w-xs">
+          <button type="button" data-step="4" class="map-node shrink-0 w-14 h-14 rounded-full bg-surface-container-low border-2 border-outline text-secondary font-headline text-title-lg flex items-center justify-center ring-4 ring-surface transition-transform duration-micro hover:scale-110 hover:border-primary">
+            05
+          </button>
+          <div class="pt-1">
+            <h2 class="font-headline text-headline-lg uppercase text-secondary">80% GUARD</h2>
+            <p class="font-body text-body-md text-on-surface-container mt-1">
+              Watch your protection climb live to 80% as risk drops.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Active Node Detail Panel -->
+      <div class="mt-8 rounded-xl border border-primary bg-surface-container-low p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-20">
+        <div class="flex flex-col gap-2 max-w-2xl">
+          <div class="flex items-center gap-4">
+            <span id="detail-badge" class="font-label text-label-md text-primary uppercase">ACTIVE NODE // 01</span>
+            <span id="map-progress" class="font-label text-label-sm text-secondary">STEP 01 / 05</span>
+          </div>
+          <h3 id="detail-title" class="font-headline text-headline-lg text-secondary uppercase">YOU TELL YOUR SETUP</h3>
+          <p id="detail-desc" class="font-body text-body-lg text-on-surface">
+            Answer 5 quick questions in SENTRY: your role, industry, what you want to protect, location, and your current main security tool.
+          </p>
+          <p class="font-label text-label-sm text-primary mt-1">
+            Protection % is a heuristic from security best practices, not learned from the dataset.
+          </p>
+        </div>
+        <a href="#agent" class="inline-flex items-center gap-2 rounded-full bg-secondary text-on-secondary px-7 py-4 font-label text-label-lg uppercase shrink-0 transition-transform duration-micro hover:scale-105">
+          <span>ENTER AGENT ↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 03 // FAQ ACCORDION (CREAM BAND) -->
+    <section class="bg-surface-cream text-on-surface-cream py-section px-page-margin">
+      <div class="max-w-[1360px] mx-auto flex flex-col gap-8">
+        <h2 class="font-headline text-headline-lg uppercase text-on-surface-cream">03 // FREQUENTLY ASKED</h2>
+        <div class="flex flex-col gap-3">
+          <details open class="rounded-lg border border-outline bg-surface text-on-surface p-5">
+            <summary class="font-title text-title-md cursor-pointer flex items-center justify-between">
+              <span>Why is max protection capped at 80%?</span>
+              <span class="font-label text-primary">+</span>
+            </summary>
+            <p class="font-body text-body-md text-on-surface-container mt-3">
+              No system is 100% unhackable. Capping at 80% keeps expectations honest. Protection % is a heuristic from security best practices, not learned from the dataset.
+            </p>
+          </details>
+          <details class="rounded-lg border border-outline bg-surface text-on-surface p-5">
+            <summary class="font-title text-title-md cursor-pointer flex items-center justify-between">
+              <span>Where does the real SENTRY agent run?</span>
+              <span class="font-label text-primary">+</span>
+            </summary>
+            <p class="font-body text-body-md text-on-surface-container mt-3">
+              This 5-page site is the animated showcase. Clicking &#34;ENTER AGENT ↗&#34; launches the separate Streamlit SENTRY application.
+            </p>
+          </details>
+          <details class="rounded-lg border border-outline bg-surface text-on-surface p-5">
+            <summary class="font-title text-title-md cursor-pointer flex items-center justify-between">
+              <span>What are the 7 precautions?</span>
+              <span class="font-label text-primary">+</span>
+            </summary>
+            <p class="font-body text-body-md text-on-surface-container mt-3">
+              MFA, OS &amp; app patching, antivirus/EDR, firewall + VPN, 3-2-1 backups, phishing awareness, and a password manager.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </section>
+    <section id="contact">
+    <!-- 01 // CONTACT HERO + FORM -->
+    <section class="relative overflow-hidden px-page-margin pt-12 pb-20 max-w-[1360px] mx-auto">
+      <!-- Expanding Concentric Ripples [LOOP] -->
+      <div aria-hidden="true" class="anim-ripple pointer-events-none absolute -right-24 top-8 w-96 h-96 rounded-full border border-primary/40"></div>
+      <div aria-hidden="true" class="anim-ripple pointer-events-none absolute -right-24 top-8 w-96 h-96 rounded-full border border-secondary/30" style="animation-delay: 1.8s;"></div>
+
+      <div class="grid grid-cols-12 gap-gutter-xl items-start">
+        <!-- Left Info Column -->
+        <div class="col-span-12 lg:col-span-5 flex flex-col gap-6">
+          <span class="font-label text-label-md text-primary uppercase">05 / 05 // CONTACT TEAM BASTION</span>
+          <h1 class="font-headline text-display-xl uppercase text-on-surface text-balance">
+            LET&#39;S CREATE <span class="font-accent italic text-secondary">SAFER</span> TECH<span class="text-primary">.</span>
+          </h1>
+          <p class="font-body text-body-lg text-on-surface-container">
+            Questions about Bastion, SENTRY, or our TRIGON 2.0 Doomsday Data Hackathon submission? Drop us a line.
+          </p>
+          <span class="font-hand text-title-lg text-tertiary">We reply within 24h →</span>
+
+          <div class="rounded-lg border border-outline bg-surface-container-low p-6 flex flex-col gap-4 mt-2">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-primary">mail</span>
+              <span class="font-label text-label-md text-on-surface">TODO: team-email@example.com</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-secondary">trophy</span>
+              <span class="font-label text-label-md text-on-surface">TRIGON 2.0 Doomsday Data Hackathon</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-tertiary">schedule</span>
+              <span class="font-label text-label-md text-on-surface">TODO: Team Hours</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Interactive Form Card -->
+        <div class="col-span-12 lg:col-span-7">
+          <form id="contact-form" class="rounded-xl border border-outline bg-surface-container-low p-8 flex flex-col gap-6">
+            <div class="flex items-center justify-between border-b border-outline-variant pb-4">
+              <span class="font-label text-label-md text-primary uppercase">SYS_05 // INQUIRY TERMINAL</span>
+              <span class="font-label text-label-sm text-secondary">STATUS: ONLINE</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- COMPONENT: input-field-text -->
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-2">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-primary uppercase">&gt; YOUR NAME</span>
+                <input required type="text" placeholder="Alex Rivera" class="w-full rounded border border-outline bg-surface px-4 py-3 font-body text-body-md text-on-surface placeholder:text-on-surface/50 focus:border-primary focus:ring-1 focus:ring-primary">
+              </label>
+
+              <label class="flex flex-col gap-2">
+                <span class="font-label text-label-md text-primary uppercase">&gt; EMAIL ADDRESS</span>
+                <input required type="email" placeholder="alex@team.org" class="w-full rounded border border-outline bg-surface px-4 py-3 font-body text-body-md text-on-surface placeholder:text-on-surface/50 focus:border-primary focus:ring-1 focus:ring-primary">
+              </label>
+            </div>
+
+            <label class="flex flex-col gap-2">
+              <span class="font-label text-label-md text-primary uppercase">&gt; TOPIC</span>
+              <select class="w-full rounded border border-outline bg-surface px-4 py-3 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+                <option>Hackathon Feedback</option>
+                <option>SENTRY AI Agent Question</option>
+                <option>Small Business / Student Pilot</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-2">
+              <span class="font-label text-label-md text-primary uppercase">&gt; MESSAGE</span>
+              <textarea required rows="4" placeholder="Tell us what you&#39;re protecting or building..." class="w-full rounded border border-outline bg-surface px-4 py-3 font-body text-body-md text-on-surface placeholder:text-on-surface/50 focus:border-primary focus:ring-1 focus:ring-primary"></textarea>
+            </label>
+
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <button id="submit-btn" type="submit" class="inline-flex items-center gap-2 rounded-full bg-secondary text-on-secondary px-8 py-4 font-label text-label-lg uppercase tracking-wider transition-transform duration-micro hover:scale-105">
+                <span>SEND MESSAGE →</span>
+              </button>
+              <span id="form-status" hidden class="font-label text-label-md text-primary flex items-center gap-2">
+                <span class="material-symbols-outlined">check_circle</span>
+                <span>Message received! (Demo mode)</span>
+              </span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 // BIG CTA BAND (CREAM) -->
+    <section class="bg-surface-cream text-on-surface-cream py-section px-page-margin">
+      <div class="max-w-[1360px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div>
+          <span class="font-label text-label-md uppercase text-on-surface-cream block mb-2">SKIP THE WAIT</span>
+          <h2 class="font-headline text-display-lg uppercase text-on-surface-cream">OR START WITH SENTRY NOW.</h2>
+        </div>
+        <a href="#agent" class="inline-flex items-center gap-2 rounded-full bg-surface text-primary px-8 py-4 font-label text-label-lg uppercase">
+          <span>ENTER AGENT ↗</span>
+        </a>
+      </div>
+    </section>
+  </section>
+  </main>
+
+  <footer class="border-t border-outline-variant bg-surface-container-low py-10 px-page-margin">
+    <div class="max-w-[1360px] mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+        <span class="font-headline text-title-md text-on-surface uppercase">BASTION // SENTRY AI</span>
+      </div>
+      <p class="font-label text-label-sm text-on-surface-container">
+        Protection % is a heuristic from security best practices, not learned from the dataset.
+      </p>
+      <p class="font-label text-label-sm text-on-surface-container">© 2026 BASTION — TRIGON 2.0 DOOMSDAY DATA HACKATHON</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var reveals = document.querySelectorAll('.reveal-up');
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        reveals.forEach(function (el) { io.observe(el); });
+      } else {
+        reveals.forEach(function (el) { el.classList.add('is-visible'); });
+      }
+      var triggers = document.querySelectorAll('[data-portal-trigger]');
+      var overlay = document.getElementById('portal-overlay');
+      triggers.forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          var href = btn.getAttribute('href');
+          if (!overlay || !href) return;
+          e.preventDefault();
+          overlay.hidden = false;
+          setTimeout(function () { window.location.href = href; }, 750);
+        });
+      });
+    })();
+
+    (function initLetterGlitch() {
+      var container = document.getElementById('letter-glitch-bg');
+      var canvas = document.getElementById('letter-glitch-canvas');
+      if (!container || !canvas) return;
+      var gl = canvas.getContext('webgl2', {
+        alpha: true,
+        premultipliedAlpha: true,
+        antialias: false,
+        depth: false,
+        stencil: false
+      });
+      if (!gl) return;
+
+      var DEFAULT_CHARACTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$&*()-_+=/[]{};:<>.,0123456789';
+      var DEFAULT_FONT = "ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Liberation Mono', monospace";
+      var MAX_COLORS = 8;
+      var REST_RATE = 0.2;
+      var GLITCH_RATE = 0.1;
+      var MAX_WALKERS = 48;
+
+      var settings = {
+        colors: ['#39FF6A', '#C6F432', '#61dca3'],
+        baseColor: '#163527',
+        characters: DEFAULT_CHARACTERS,
+        fontFamily: DEFAULT_FONT,
+        fontSize: 14,
+        spacing: 0.1,
+        density: 1,
+        baseOpacity: 0.28,
+        glitchAmount: 0.85,
+        speed: 1,
+        smooth: true,
+        interactive: true,
+        cursorRadius: 140,
+        clickEffect: 'tear',
+        flow: 0,
+        edgeFade: 0.22,
+        centerFade: 0.25,
+        intro: false
+      };
+
+      var VERTEX = `#version 300 es
+void main() {
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+      var FRAGMENT = `#version 300 es
+precision highp float;
+precision highp int;
+uniform sampler2D uAtlas;
+uniform sampler2D uState;
+uniform ivec2 uCell;
+uniform ivec2 uGrid;
+uniform int uAtlasColumns;
+uniform vec2 uResolution;
+uniform vec2 uOrigin;
+uniform vec3 uBase;
+uniform float uBaseOpacity;
+uniform vec3 uColors[8];
+uniform float uEdge;
+uniform float uCenter;
+uniform vec2 uPointer;
+uniform float uRadius;
+uniform float uPresence;
+uniform float uReveal;
+uniform float uTime;
+uniform float uFlow;
+uniform float uFlowScale;
+uniform vec4 uBackground;
+out vec4 outColor;
+float hash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 w = f * f * (3.0 - 2.0 * f);
+  float a = hash(i);
+  float b = hash(i + vec2(1.0, 0.0));
+  float c = hash(i + vec2(0.0, 1.0));
+  float d = hash(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, w.x), mix(c, d, w.x), w.y);
+}
+float smoother(float x) {
+  x = clamp(x, 0.0, 1.0);
+  return x * x * x * (x * (x * 6.0 - 15.0) + 10.0);
+}
+void main() {
+  vec2 frag = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y) - uOrigin;
+  ivec2 q = ivec2(floor(frag));
+  ivec2 cell = q / uCell;
+  vec4 color = vec4(0.0);
+  if (all(greaterThanEqual(q, ivec2(0))) && all(lessThan(cell, uGrid))) {
+    vec4 state = texelFetch(uState, cell, 0);
+    int glyph = int(state.r * 255.0 + 0.5);
+    ivec2 texel = ivec2(glyph % uAtlasColumns, glyph / uAtlasColumns) * uCell + (q - cell * uCell);
+    float coverage = texelFetch(uAtlas, texel, 0).a;
+    if (coverage > 0.0) {
+      vec2 center = vec2(cell * uCell) + vec2(uCell) * 0.5 + uOrigin;
+      float mask = 1.0;
+      if (uEdge > 0.0) {
+        vec2 edge = min(center, uResolution - center) / uEdge;
+        mask = smoother(edge.x) * smoother(edge.y);
+      }
+      if (uCenter > 0.0) {
+        vec2 room = max(abs(center - uResolution * 0.5) - uResolution * vec2(0.3, 0.24), 0.0);
+        float soft = min(uResolution.x, uResolution.y) * 0.24;
+        mask *= 1.0 - uCenter * (1.0 - smoother(length(room) / soft));
+      }
+      float seed = hash(vec2(cell) + 17.0);
+      float rest = state.g * uBaseOpacity * (0.8 + 0.2 * sin(uTime * (0.5 + 1.2 * seed) + seed * 40.0));
+      if (uFlow > 0.0) {
+        vec2 p = center / uFlowScale;
+        float n = 0.65 * noise(p + vec2(uTime * 0.05, uTime * 0.03)) + 0.35 * noise(p * 2.03 - vec2(uTime * 0.04, -uTime * 0.06));
+        rest *= mix(1.0, 0.1 + 1.7 * smoothstep(0.25, 0.8, n), uFlow);
+      }
+      if (uPresence > 0.0) {
+        float d = length(center - uPointer) / uRadius;
+        float f = clamp(1.0 - d * d, 0.0, 1.0);
+        rest = mix(rest, max(rest, uReveal * step(0.004, state.g)), f * f * uPresence);
+      }
+      float heat = state.b;
+      rest = min(rest, 1.0) * (1.0 - heat);
+      vec3 tint = uColors[int(state.a * 255.0 + 0.5)];
+      float weight = coverage * mask;
+      color = vec4((uBase * rest + tint * heat) * weight, (rest + heat) * weight);
+    }
+  }
+  outColor = color + uBackground * (1.0 - color.a);
+}`;
+
+      function clamp(v, mn, mx) { return Math.min(mx, Math.max(mn, v)); }
+      function compile(type, src) {
+        var s = gl.createShader(type);
+        if (!s) return null;
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (gl.getShaderParameter(s, gl.COMPILE_STATUS)) return s;
+        gl.deleteShader(s);
+        return null;
+      }
+      function link() {
+        var v = compile(gl.VERTEX_SHADER, VERTEX);
+        var f = compile(gl.FRAGMENT_SHADER, FRAGMENT);
+        var p = gl.createProgram();
+        if (!v || !f || !p) return null;
+        gl.attachShader(p, v);
+        gl.attachShader(p, f);
+        gl.linkProgram(p);
+        gl.deleteShader(v);
+        gl.deleteShader(f);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { gl.deleteProgram(p); return null; }
+        var u = {};
+        var n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+        for (var i = 0; i < n; i++) {
+          var info = gl.getActiveUniform(p, i);
+          if (!info) continue;
+          var name = info.name.replace(/\[0\]$/, '');
+          u[name] = gl.getUniformLocation(p, name);
+        }
+        return { program: p, uniforms: u };
+      }
+
+      var prog = link();
+      if (!prog) return;
+      var u = prog.uniforms;
+      var vao = gl.createVertexArray();
+      function makeTex() {
+        var t = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        return t;
+      }
+      var atlasTex = makeTex();
+      var stateTex = makeTex();
+      var maxSize = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+      var atlas = document.createElement('canvas');
+      var atlasCtx = atlas.getContext('2d');
+      var probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+      if (!atlasCtx) return;
+
+      var colorCache = new Map();
+      function parseColor(val) {
+        var k = String(val);
+        if (colorCache.has(k)) return colorCache.get(k);
+        var rgb = [1, 1, 1];
+        if (probe) {
+          probe.clearRect(0, 0, 1, 1);
+          probe.fillStyle = '#ffffff';
+          probe.fillStyle = k;
+          probe.fillRect(0, 0, 1, 1);
+          var d = probe.getImageData(0, 0, 1, 1).data;
+          rgb = [d[0] / 255, d[1] / 255, d[2] / 255];
+        }
+        colorCache.set(k, rgb);
+        return rgb;
+      }
+
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var view = { width: 1, height: 1, ratio: 1 };
+      var grid = { cols: 0, rows: 0, cellW: 0, cellH: 0, originX: 0, originY: 0, atlasColumns: 1 };
+      var pointer = { x: 0, y: 0, sx: 0, sy: 0, inside: false, presence: 0, stir: 0, fresh: true };
+      var walkers = [];
+      var palette = new Float32Array(MAX_COLORS * 3);
+      var pool = [0];
+      var colorCount = settings.colors.length;
+      for (var ci = 0; ci < MAX_COLORS; ci++) {
+        var rgb = parseColor(settings.colors[Math.min(ci, colorCount - 1)]);
+        palette[ci * 3] = rgb[0];
+        palette[ci * 3 + 1] = rgb[1];
+        palette[ci * 3 + 2] = rgb[2];
+      }
+
+      var count = 0;
+      var data = new Uint8Array(0);
+      var heat = new Float32Array(0);
+      var peak = new Float32Array(0);
+      var hold = new Float32Array(0);
+      var fade = new Float32Array(0);
+      var wait = new Float32Array(0);
+      var delay = new Float32Array(0);
+      var luck = new Float32Array(0);
+      var level = new Float32Array(0);
+      var slot = new Int32Array(0);
+      var active = new Int32Array(0);
+      var activeCount = 0;
+      var time = 0;
+      var restCarry = 0;
+      var glitchCarry = 0;
+      var cursorCarry = 0;
+      var dirty = true;
+      var raf = 0;
+      var last = 0;
+      var visible = true;
+      var resizePending = false;
+
+      function randomGlyph() { return pool[(Math.random() * pool.length) | 0]; }
+      function randomColor() { return (Math.random() * colorCount) | 0; }
+      function restValue(i) { return luck[i] < settings.density ? Math.round(level[i] * 255) : 0; }
+      function cellAt(x, y) {
+        var c = Math.floor((x - grid.originX) / grid.cellW);
+        var r = Math.floor((y - grid.originY) / grid.cellH);
+        if (c < 0 || r < 0 || c >= grid.cols || r >= grid.rows) return -1;
+        return r * grid.cols + c;
+      }
+      function ignite(i, strength, holdTime, fadeTime, color, after) {
+        after = after || 0;
+        if (slot[i] < 0) {
+          slot[i] = activeCount;
+          active[activeCount++] = i;
+          heat[i] = 0;
+          hold[i] = holdTime;
+          peak[i] = strength;
+          fade[i] = fadeTime;
+          wait[i] = 0;
+          delay[i] = after;
+          data[i * 4 + 3] = color;
+          return;
+        }
+        if (heat[i] < 0.15) data[i * 4 + 3] = color;
+        peak[i] = hold[i] > 0 ? Math.max(peak[i], strength) : strength;
+        hold[i] = Math.max(hold[i], holdTime);
+        fade[i] = Math.max(fade[i], fadeTime);
+        delay[i] = Math.min(delay[i], after);
+      }
+      function release(k) {
+        var i = active[k];
+        var moved = active[--activeCount];
+        active[k] = moved;
+        slot[moved] = k;
+        slot[i] = -1;
+        heat[i] = 0;
+        data[i * 4 + 2] = 0;
+      }
+      function buildType() {
+        var size = settings.fontSize * view.ratio;
+        var font = size + 'px ' + settings.fontFamily;
+        var chars = Array.from(settings.characters);
+        var unique = Array.from(new Set(chars)).slice(0, 256);
+        atlasCtx.font = font;
+        var advance = 1;
+        unique.forEach(function (ch) { advance = Math.max(advance, atlasCtx.measureText(ch).width); });
+        var metrics = atlasCtx.measureText('M');
+        var cellW = Math.max(2, Math.ceil(advance + size * settings.spacing));
+        var cellH = Math.max(2, Math.ceil(size * (0.95 + settings.spacing)));
+        var cols = Math.max(1, Math.min(unique.length, Math.floor(maxSize / cellW)));
+        atlas.width = cols * cellW;
+        atlas.height = Math.ceil(unique.length / cols) * cellH;
+        atlasCtx.font = font;
+        atlasCtx.textAlign = 'center';
+        atlasCtx.textBaseline = 'alphabetic';
+        atlasCtx.fillStyle = '#ffffff';
+        var baseline = cellH / 2 + (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2;
+        unique.forEach(function (ch, idx) {
+          atlasCtx.fillText(ch, (idx % cols) * cellW + cellW / 2, Math.floor(idx / cols) * cellH + baseline);
+        });
+        gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+        var lookup = new Map(unique.map(function (ch, idx) { return [ch, idx]; }));
+        pool = chars.map(function (ch) { return lookup.get(ch); }).filter(function (v) { return v !== undefined; });
+        if (!pool.length) pool = [0];
+        grid.cellW = cellW;
+        grid.cellH = cellH;
+        grid.atlasColumns = cols;
+      }
+      function buildGrid() {
+        var cols = Math.ceil(canvas.width / grid.cellW) + 1;
+        var rows = Math.ceil(canvas.height / grid.cellH) + 1;
+        grid.originX = Math.floor((canvas.width - cols * grid.cellW) / 2);
+        grid.originY = Math.floor((canvas.height - rows * grid.cellH) / 2);
+        if (cols === grid.cols && rows === grid.rows) return;
+        var n = cols * rows;
+        grid.cols = cols;
+        grid.rows = rows;
+        count = n;
+        data = new Uint8Array(n * 4);
+        luck = new Float32Array(n);
+        level = new Float32Array(n);
+        heat = new Float32Array(n);
+        peak = new Float32Array(n);
+        hold = new Float32Array(n);
+        fade = new Float32Array(n);
+        wait = new Float32Array(n);
+        delay = new Float32Array(n);
+        slot = new Int32Array(n).fill(-1);
+        active = new Int32Array(n);
+        activeCount = 0;
+        walkers.length = 0;
+        for (var i = 0; i < n; i++) {
+          data[i * 4] = randomGlyph();
+          luck[i] = Math.random();
+          level[i] = 0.55 + 0.45 * Math.random();
+          data[i * 4 + 1] = restValue(i);
+          data[i * 4 + 3] = randomColor();
+        }
+        // Seed initial glitch sparks so frame 1 already shows active highlights
+        var initialSparks = Math.min(40, Math.floor(n * 0.025));
+        for (var s = 0; s < initialSparks; s++) {
+          var idx = (Math.random() * n) | 0;
+          ignite(idx, 0.55 + 0.45 * Math.random(), 0.18 + Math.random() * 0.25, 0.5, randomColor());
+        }
+        gl.bindTexture(gl.TEXTURE_2D, stateTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, cols, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+        dirty = false;
+      }
+      function spawnTear(x, y) {
+        var center = cellAt(x, y);
+        if (center < 0) return;
+        var r0 = Math.floor(center / grid.cols);
+        var width = grid.cols * grid.cellW;
+        for (var dr = -2; dr <= 2; dr++) {
+          var r = r0 + dr;
+          if (r < 0 || r >= grid.rows) continue;
+          var weight = 1 - Math.abs(dr) / 3;
+          if (dr !== 0 && Math.random() > 0.3 + 0.6 * weight) continue;
+          var color = randomColor();
+          var rowY = grid.originY + (r + 0.5) * grid.cellH;
+          var shift = (Math.random() - 0.5) * 6 * grid.cellW * (1 - weight);
+          [0, Math.PI].forEach(function (angle) {
+            if (walkers.length >= MAX_WALKERS) return;
+            var life = width * (0.12 + 0.5 * weight * (0.4 + 0.6 * Math.random()));
+            walkers.push({
+              x: x + shift, y: rowY, angle: angle, life: life, span: life,
+              speed: (2200 + Math.random() * 1200) * view.ratio,
+              after: Math.abs(dr) * 0.035 + Math.random() * 0.03,
+              carry: 0, color: color
+            });
+          });
+        }
+      }
+      function stepWalkers(dt) {
+        for (var k = walkers.length - 1; k >= 0; k--) {
+          var w = walkers[k];
+          if (w.after > 0) { w.after -= dt; continue; }
+          var step = Math.max(1, Math.abs(Math.cos(w.angle)) * grid.cellW + Math.abs(Math.sin(w.angle)) * grid.cellH * 0.6);
+          w.carry += w.speed * dt;
+          while (w.carry >= step && w.life > 0) {
+            w.carry -= step;
+            w.life -= step;
+            w.x += Math.cos(w.angle) * step;
+            w.y += Math.sin(w.angle) * step;
+            var i = cellAt(w.x, w.y);
+            if (i < 0) { w.life = 0; break; }
+            var left = w.life / w.span;
+            ignite(i, 0.5 + 0.5 * left, 0.03 + Math.random() * 0.05, 0.5 + 0.5 * left, w.color);
+          }
+          if (w.life <= 0) walkers.splice(k, 1);
+        }
+      }
+      function ambient(dt) {
+        if (reduce || settings.speed <= 0 || !count) return;
+        restCarry += count * REST_RATE * settings.speed * dt;
+        var changes = Math.min(count, restCarry | 0);
+        restCarry -= changes;
+        while (changes-- > 0) {
+          var i = (Math.random() * count) | 0;
+          if (slot[i] < 0) { data[i * 4] = randomGlyph(); dirty = true; }
+        }
+        var tempo = Math.max(settings.speed, 0.2);
+        glitchCarry += count * Math.pow(settings.glitchAmount, 1.6) * GLITCH_RATE * settings.speed * dt;
+        var events = Math.min(count, glitchCarry | 0);
+        glitchCarry -= events;
+        while (events-- > 0) {
+          var idx = (Math.random() * count) | 0;
+          var color = randomColor();
+          var strength = 0.45 + 0.55 * Math.random();
+          var holdTime = (0.04 + Math.random() * 0.26) / tempo;
+          var fadeTime = (0.45 + Math.random() * 0.6) / tempo;
+          var roll = Math.random();
+          if (roll < 0.24) {
+            var c = idx % grid.cols;
+            var longRun = roll < 0.015;
+            var len = Math.min(grid.cols - c, longRun ? 10 + ((Math.random() * 24) | 0) : 2 + ((Math.random() * 7) | 0));
+            var pace = (longRun ? 0.012 : 0.028) / tempo;
+            for (var k = 0; k < len; k++) ignite(idx + k, strength, holdTime, fadeTime, color, k * pace);
+          } else {
+            ignite(idx, strength, holdTime, fadeTime, color);
+          }
+        }
+      }
+      function excite(dt) {
+        if (pointer.presence < 0.02 || reduce || !count) return;
+        var radius = settings.cursorRadius * view.ratio;
+        if (radius < 1) return;
+        var cells = (Math.PI * radius * radius) / (grid.cellW * grid.cellH);
+        cursorCarry += cells * pointer.presence * (0.15 + 4 * pointer.stir) * dt;
+        var sparks = Math.min(512, cursorCarry | 0);
+        cursorCarry -= sparks;
+        while (sparks-- > 0) {
+          var ang = Math.random() * Math.PI * 2;
+          var dist = Math.sqrt(Math.random());
+          if (Math.random() > Math.pow(1 - dist * dist, 2)) continue;
+          var i = cellAt(pointer.sx + Math.cos(ang) * dist * radius, pointer.sy + Math.sin(ang) * dist * radius);
+          if (i < 0) continue;
+          ignite(i, (0.3 + 0.7 * Math.random()) * (0.45 + 0.55 * pointer.stir), 0.02 + Math.random() * 0.08, 0.35 + Math.random() * 0.4, randomColor());
+        }
+      }
+      function settle(dt) {
+        var tempo = Math.max(settings.speed, 0.5);
+        var attack = 1 - Math.exp(-dt / 0.05);
+        for (var k = 0; k < activeCount; ) {
+          var i = active[k];
+          if (delay[i] > 0) { delay[i] -= dt; k++; continue; }
+          var h = heat[i];
+          if (hold[i] > 0) {
+            hold[i] -= dt;
+            h = h + (peak[i] - h) * attack;
+          } else {
+            h = h * Math.exp((-dt * 4) / Math.max(fade[i], 0.05));
+          }
+          if (h < 0.012 && hold[i] <= 0) {
+            release(k);
+            dirty = true;
+            continue;
+          }
+          heat[i] = h;
+          wait[i] -= dt;
+          if (wait[i] <= 0) {
+            data[i * 4] = randomGlyph();
+            wait[i] = ((0.045 + 0.45 * (1 - h) * (1 - h)) * (0.6 + 0.8 * Math.random())) / tempo;
+          }
+          data[i * 4 + 2] = Math.round(h * 255);
+          dirty = true;
+          k++;
+        }
+      }
+
+      function applyResize() {
+        view.width = Math.max(1, container.clientWidth);
+        view.height = Math.max(1, container.clientHeight);
+        view.ratio = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.round(view.width * view.ratio));
+        canvas.height = Math.max(1, Math.round(view.height * view.ratio));
+        buildType();
+        buildGrid();
+      }
+      function frame(now) {
+        raf = 0;
+        if (resizePending) { resizePending = false; applyResize(); }
+        if (!visible || document.hidden) return;
+        var dt = last ? clamp((now - last) / 1000, 0.0005, 0.05) : 1 / 60;
+        last = now;
+        if (!reduce) time += dt * settings.speed;
+
+        var goal = settings.interactive && pointer.inside && !reduce ? 1 : 0;
+        pointer.presence += (goal - pointer.presence) * (1 - Math.exp(-dt / 0.25));
+        if (Math.abs(goal - pointer.presence) < 0.002) pointer.presence = goal;
+        var px = pointer.sx, py = pointer.sy;
+        var follow = 1 - Math.exp(-dt / 0.07);
+        pointer.sx += (pointer.x - pointer.sx) * follow;
+        pointer.sy += (pointer.y - pointer.sy) * follow;
+        var moved = Math.hypot(pointer.sx - px, pointer.sy - py) / view.ratio / dt;
+        pointer.stir += (clamp(moved / 1400, 0, 1) - pointer.stir) * (1 - Math.exp(-dt / 0.12));
+
+        ambient(dt);
+        excite(dt);
+        stepWalkers(dt);
+        settle(dt);
+
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.disable(gl.BLEND);
+        gl.useProgram(prog.program);
+        gl.bindVertexArray(vao);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, stateTex);
+        if (dirty) {
+          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, grid.cols, grid.rows, gl.RGBA, gl.UNSIGNED_BYTE, data);
+          dirty = false;
+        }
+        gl.uniform1i(u.uState, 1);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+        gl.uniform1i(u.uAtlas, 0);
+        gl.uniform2i(u.uCell, grid.cellW, grid.cellH);
+        gl.uniform2i(u.uGrid, grid.cols, grid.rows);
+        gl.uniform1i(u.uAtlasColumns, grid.atlasColumns);
+        gl.uniform2f(u.uResolution, canvas.width, canvas.height);
+        gl.uniform2f(u.uOrigin, grid.originX, grid.originY);
+        gl.uniform3fv(u.uBase, parseColor(settings.baseColor));
+        gl.uniform1f(u.uBaseOpacity, settings.baseOpacity);
+        gl.uniform3fv(u.uColors, palette);
+        gl.uniform1f(u.uEdge, settings.edgeFade * Math.min(canvas.width, canvas.height));
+        gl.uniform1f(u.uCenter, settings.centerFade);
+        gl.uniform2f(u.uPointer, pointer.sx, pointer.sy);
+        gl.uniform1f(u.uRadius, Math.max(1, settings.cursorRadius * view.ratio));
+        gl.uniform1f(u.uPresence, pointer.presence);
+        gl.uniform1f(u.uReveal, Math.min(1, settings.baseOpacity * 3.5));
+        gl.uniform1f(u.uTime, time);
+        gl.uniform1f(u.uFlow, settings.flow);
+        gl.uniform1f(u.uFlowScale, Math.max(canvas.width, canvas.height) * 0.32);
+        gl.uniform4f(u.uBackground, 0, 0, 0, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+        if (!reduce) raf = requestAnimationFrame(frame);
+      }
+      function wake() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame); }
+      function locate(e) {
+        var rect = container.getBoundingClientRect();
+        var x = e.clientX - rect.left;
+        var y = e.clientY - rect.top;
+        pointer.inside = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
+        pointer.x = x * view.ratio;
+        pointer.y = y * view.ratio;
+        if (pointer.fresh || pointer.presence < 0.02) {
+          pointer.sx = pointer.x;
+          pointer.sy = pointer.y;
+          pointer.fresh = false;
+        }
+      }
+      window.addEventListener('pointermove', function (e) { locate(e); wake(); }, { passive: true });
+      window.addEventListener('pointerdown', function (e) {
+        locate(e);
+        if (!pointer.inside || reduce || !count) return;
+        spawnTear(pointer.x, pointer.y);
+        wake();
+      }, { passive: true });
+      new ResizeObserver(function () { resizePending = true; wake(); }).observe(container);
+      new IntersectionObserver(function (entries) {
+        visible = entries.some(function (e) { return e.isIntersecting; });
+        if (visible) { last = 0; wake(); }
+      }).observe(container);
+
+      applyResize();
+      raf = requestAnimationFrame(frame);
+    })();
+  </script>
+  <script>
+    (function () {
+      var reveals = document.querySelectorAll('.reveal-up');
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); } });
+        }, { threshold: 0.12 });
+        reveals.forEach(function (el) { io.observe(el); });
+      } else { reveals.forEach(function (el) { el.classList.add('is-visible'); }); }
+
+      var data = [
+        { tag: '#001 // INSPIRATION', title: 'HACKER CULTURE', desc: 'Curiosity, ethical tinkering, and demystifying how systems actually break—turned into plain-English prevention for everyone.', icon: 'terminal', count: '01 / 05' },
+        { tag: '#002 // INSPIRATION', title: 'INDIE GAMES', desc: 'Warm poster-style storytelling and tactile feedback loops that make ticking 7 security shields feel rewarding instead of tedious.', icon: 'sports_esports', count: '02 / 05' },
+        { tag: '#003 // INSPIRATION', title: 'RETRO TERMINALS', desc: 'Crisp monospace coordinates, corner brackets, and honest telemetry inspired by classic green-phosphor command decks.', icon: 'computer', count: '03 / 05' },
+        { tag: '#004 // INSPIRATION', title: 'SCI-FI LABS', desc: 'Cinematic ring lights and focused lab environments that give SENTRY presence without hiding the real math.', icon: 'science', count: '04 / 05' },
+        { tag: '#005 // INSPIRATION', title: 'OPEN SOURCE', desc: 'Shared security best practices—MFA, 3-2-1 backups, patching—made accessible to students and small teams worldwide.', icon: 'public', count: '05 / 05' }
+      ];
+      var tabs = document.querySelectorAll('.insp-tab');
+      tabs.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var idx = parseInt(btn.getAttribute('data-insp'), 10);
+          var item = data[idx];
+          document.getElementById('insp-tag').textContent = item.tag;
+          document.getElementById('insp-title').textContent = item.title;
+          document.getElementById('insp-desc').textContent = item.desc;
+          document.getElementById('insp-icon').textContent = item.icon;
+          document.getElementById('insp-counter').textContent = item.count;
+          tabs.forEach(function (t) {
+            t.classList.remove('bg-surface', 'text-secondary', 'border-2', 'border-on-surface-cream');
+            t.classList.add('bg-surface-cream', 'text-on-surface-cream', 'border', 'border-outline');
+          });
+          btn.classList.remove('bg-surface-cream', 'text-on-surface-cream', 'border', 'border-outline');
+          btn.classList.add('bg-surface', 'text-secondary', 'border-2', 'border-on-surface-cream');
+        });
+      });
+    })();
+
+    (function initScanner() {
+      var container = document.getElementById('scanner-bg');
+      var canvas = document.getElementById('scanner-canvas');
+      if (!container || !canvas) return;
+      var gl = canvas.getContext('webgl2', {
+        alpha: true,
+        premultipliedAlpha: true,
+        antialias: false,
+        depth: false,
+        stencil: false
+      });
+      if (!gl) return;
+
+      var MAX_PINGS = 6;
+      var DIRECTIONS = { vertical: 0, horizontal: 1, diagonal: 2 };
+      var s = {
+        color1: '#14532d',
+        color2: '#4ade80',
+        color3: '#ecfccb',
+        speed: 0.5,
+        sweepSpeed: 0.25,
+        sweepWidth: 1.6,
+        trail: 0.9,
+        scale: 1.5,
+        frequency: 2,
+        ripple: 0.14,
+        bandDensity: 11,
+        lineWidth: 1.2,
+        glow: 0.6,
+        direction: DIRECTIONS.vertical,
+        colorSpread: 0.2,
+        brightness: 1,
+        vignette: 0.45,
+        scanline: 0.5,
+        grain: 0.04,
+        opacity: 0.52,
+        mouseInteraction: true,
+        mouseRadius: 0.5,
+        mouseStrength: 0.7,
+        attract: false,
+        clickEffect: 'ping',
+        lightMode: false
+      };
+
+      var VERTEX = `#version 300 es
+void main() {
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+      var FRAGMENT = `#version 300 es
+precision highp float;
+uniform vec2 uResolution;
+uniform float uWave;
+uniform float uSweep;
+uniform float uSweepWidth;
+uniform float uTrail;
+uniform float uScale;
+uniform float uFrequency;
+uniform float uRipple;
+uniform float uDensity;
+uniform float uLineWidth;
+uniform float uGlow;
+uniform float uDirection;
+uniform float uSpread;
+uniform float uBrightness;
+uniform float uVignette;
+uniform float uOpacity;
+uniform float uScanline;
+uniform float uRatio;
+uniform float uGrain;
+uniform float uTime;
+uniform vec2 uMouse;
+uniform float uPresence;
+uniform float uMouseRadius;
+uniform float uMouseStrength;
+uniform float uAttract;
+uniform vec3 uPings[${MAX_PINGS}];
+uniform float uIntro;
+uniform float uLightMode;
+uniform vec3 uColor1;
+uniform vec3 uColor2;
+uniform vec3 uColor3;
+out vec4 fragColor;
+float hash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+float signal(vec2 p, float t) {
+  float w = sin(p.x * 1.3 + t * 0.7);
+  w += sin(p.y * 1.7 - t * 0.52) * 0.8;
+  w += sin((p.x + p.y) * 0.9 + t * 0.91) * 0.6;
+  w += sin((p.x - p.y) * 1.53 - t * 0.63) * 0.42;
+  return w * 0.35;
+}
+float smoother(float x) {
+  x = clamp(x, 0.0, 1.0);
+  return x * x * x * (x * (x * 6.0 - 15.0) + 10.0);
+}
+vec2 axes(vec2 p) {
+  if (uDirection < 0.5) return vec2(p.y, p.x);
+  if (uDirection < 1.5) return vec2(p.x, -p.y);
+  return vec2((p.x + p.y) * 0.70710678, (p.x - p.y) * 0.70710678);
+}
+float coverage(float lc, float width) {
+  float fw = max(fwidth(lc), 1e-5);
+  float dist = abs(fract(lc + 0.5) - 0.5) / fw;
+  float crowd = smoothstep(0.2, 0.55, fw);
+  float cover = clamp(width * 0.5 + 0.5 - dist, 0.0, 1.0) * min(width, 1.0);
+  return mix(cover, min(width * fw, 1.0), crowd);
+}
+void main() {
+  vec2 uv = (gl_FragCoord.xy * 2.0 - uResolution) / uResolution.y;
+  vec2 p = uv / max(uScale, 0.001);
+  vec2 ax = axes(p);
+  float sig = signal(p * uFrequency, uWave);
+  float coord = ax.x + sig * uRipple;
+  vec2 mp = uMouse / max(uScale, 0.001);
+  vec2 md = p - mp;
+  float radius = max(uMouseRadius / max(uScale, 0.001), 0.01);
+  float lens = exp(-dot(md, md) / (radius * radius)) * uPresence;
+  float mouseAxis = axes(mp).x + signal(mp * uFrequency, uWave) * uRipple;
+  coord -= (coord - mouseAxis) * lens * uMouseStrength * mix(0.55, -0.9, uAttract);
+  float pingLight = 0.0;
+  for (int i = 0; i < ${MAX_PINGS}; i++) {
+    vec3 ping = uPings[i];
+    if (ping.z < 0.0) continue;
+    float d = length(uv - ping.xy);
+    float age = ping.z;
+    float r = age * 1.1;
+    float w = 0.12 + age * 0.1;
+    float band = exp(-((d - r) * (d - r)) / (w * w));
+    float fade = exp(-age * 0.9) * smoothstep(0.0, 0.12, age);
+    coord += band * fade * 0.018 / max(uScale, 0.001);
+    pingLight += band * fade;
+  }
+  float u = fract(uSweep - coord / max(uSweepWidth, 0.05));
+  float tail = mix(11.0, 1.8, clamp(uTrail, 0.0, 1.0));
+  float lead = smoothstep(0.84, 1.0, u);
+  lead *= lead;
+  float sweep = max(exp(-u * tail), lead);
+  float head = max(exp(-u * 26.0), lead * lead * lead);
+  float introFront = mix(-1.6, 1.6, smoother(uIntro)) / max(uScale, 0.001);
+  float reveal = 1.0 - smoothstep(introFront - 0.05, introFront + 0.3, coord);
+  float introHead = exp(-abs(coord - introFront) * 14.0) * (1.0 - uIntro) * step(0.0001, 1.0 - uIntro);
+  reveal = mix(reveal, 1.0, step(0.9999, uIntro));
+  float lit = clamp(sweep * 0.86 + lens * uMouseStrength * 0.7 + pingLight * 0.9 + introHead, 0.0, 1.6);
+  float hot = clamp(head + introHead + pingLight * 0.35, 0.0, 1.0);
+  float lc = coord * uDensity;
+  float width = uLineWidth * (1.0 + lit * 1.4 + hot * 0.9);
+  float thread = 0.62 + 0.38 * hash(vec2(floor(lc + 0.5), 3.7));
+  float split = uSpread * (0.5 + lit * 1.3) * max(fwidth(lc), 1e-5);
+  float cg = coverage(lc, width);
+  float cr = coverage(lc + split, width);
+  float cb = coverage(lc - split, width);
+  float fw = max(fwidth(lc), 1e-5);
+  float dist = abs(fract(lc + 0.5) - 0.5) / fw;
+  float crowd = smoothstep(0.2, 0.55, fw);
+  float halo = exp(-dist / (3.0 + uGlow * 9.0)) * (1.0 - crowd) * uGlow * lit * 1.15;
+  float base = 0.11 * reveal;
+  float level = (base + lit * (1.0 - base)) * thread * uBrightness;
+  vec3 tone = mix(uColor1, uColor2, smoothstep(0.05, 0.75, lit));
+  tone = mix(tone, uColor3, hot);
+  vec3 haloTone = mix(uColor1, uColor2, 0.65);
+  float vx = smoother((1.0 - abs(uv.x / (uResolution.x / uResolution.y))) / 0.6);
+  float vy = smoother((1.0 - abs(uv.y)) / 0.6);
+  float vignette = mix(1.0, vx * vy, uVignette);
+  vec3 cover3 = vec3(cr, cg, cb);
+  float alphaLine = max(max(cr, cg), cb) * level;
+  vec3 colLine = tone * cover3 * level;
+  float grain = (hash(gl_FragCoord.xy + fract(uTime) * 91.7) - 0.5) * uGrain;
+  float scan = 1.0 - uScanline * 0.55 * (0.5 + 0.5 * cos(gl_FragCoord.y * 6.2831853 / (3.0 * uRatio)));
+  vec3 col = (colLine + haloTone * halo) * vignette * scan;
+  float alpha = clamp(max(alphaLine, halo) * vignette * scan + grain * max(alphaLine, 0.04), 0.0, 1.0);
+  col = clamp(col + grain * 0.6 * alpha, 0.0, 1.0);
+  col = min(col, vec3(alpha));
+  fragColor = vec4(col * uOpacity, alpha * uOpacity);
+}`;
+
+      function clamp(v, mn, mx) { return Math.min(mx, Math.max(mn, v)); }
+      function compile(type, src) {
+        var sh = gl.createShader(type);
+        if (!sh) return null;
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return sh;
+        gl.deleteShader(sh);
+        return null;
+      }
+      function link() {
+        var v = compile(gl.VERTEX_SHADER, VERTEX);
+        var f = compile(gl.FRAGMENT_SHADER, FRAGMENT);
+        var p = gl.createProgram();
+        if (!v || !f || !p) return null;
+        gl.attachShader(p, v);
+        gl.attachShader(p, f);
+        gl.linkProgram(p);
+        gl.deleteShader(v);
+        gl.deleteShader(f);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { gl.deleteProgram(p); return null; }
+        var u = {};
+        var total = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+        for (var i = 0; i < total; i++) {
+          var info = gl.getActiveUniform(p, i);
+          if (info) u[info.name.replace(/\[0\]$/, '')] = gl.getUniformLocation(p, info.name);
+        }
+        return { program: p, uniforms: u };
+      }
+      function toRgb(hex) {
+        var h = String(hex || '#ffffff').replace('#', '').trim();
+        var num = parseInt(h.slice(0, 6), 16);
+        if (isNaN(num)) return [1, 1, 1];
+        return [((num >> 16) & 255) / 255, ((num >> 8) & 255) / 255, (num & 255) / 255];
+      }
+
+      var shader = link();
+      if (!shader) return;
+      var u = shader.uniforms;
+      var vao = gl.createVertexArray();
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var view = { width: 1, height: 1, ratio: 1 };
+      var pointer = { x: 0, y: 0, inside: false };
+      var mouse = { x: 0, y: 0, ready: false };
+      var pings = new Float32Array(MAX_PINGS * 3);
+      for (var k = 0; k < MAX_PINGS; k++) pings[k * 3 + 2] = -1;
+      var pingIndex = 0;
+      var presence = 0;
+      var wave = 0;
+      var sweep = 0.25;
+      var clock = 0;
+      var introClock = 1;
+      var raf = 0;
+      var last = 0;
+      var visible = true;
+      var quiet = 0;
+
+      function toUv(x, y) { return [(x * 2 - view.width) / view.height, (view.height - y * 2) / view.height]; }
+      function draw() {
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(shader.program);
+        gl.uniform2f(u.uResolution, canvas.width, canvas.height);
+        gl.uniform1f(u.uWave, wave);
+        gl.uniform1f(u.uSweep, sweep);
+        gl.uniform1f(u.uSweepWidth, s.sweepWidth);
+        gl.uniform1f(u.uTrail, s.trail);
+        gl.uniform1f(u.uScale, s.scale);
+        gl.uniform1f(u.uFrequency, s.frequency);
+        gl.uniform1f(u.uRipple, s.ripple);
+        gl.uniform1f(u.uDensity, s.bandDensity);
+        gl.uniform1f(u.uLineWidth, s.lineWidth * view.ratio);
+        gl.uniform1f(u.uGlow, s.glow);
+        gl.uniform1f(u.uDirection, s.direction);
+        gl.uniform1f(u.uSpread, s.colorSpread);
+        gl.uniform1f(u.uBrightness, s.brightness);
+        gl.uniform1f(u.uVignette, s.vignette);
+        gl.uniform1f(u.uOpacity, s.opacity);
+        gl.uniform1f(u.uScanline, s.scanline);
+        gl.uniform1f(u.uRatio, view.ratio);
+        gl.uniform1f(u.uGrain, s.grain);
+        gl.uniform1f(u.uTime, clock);
+        gl.uniform2f(u.uMouse, mouse.x, mouse.y);
+        gl.uniform1f(u.uPresence, s.mouseInteraction ? presence : 0);
+        gl.uniform1f(u.uMouseRadius, s.mouseRadius);
+        gl.uniform1f(u.uMouseStrength, s.mouseStrength);
+        gl.uniform1f(u.uAttract, s.attract ? 1 : 0);
+        gl.uniform3fv(u.uPings, pings);
+        gl.uniform1f(u.uIntro, introClock);
+        gl.uniform1f(u.uLightMode, s.lightMode ? 1 : 0);
+        gl.uniform3fv(u.uColor1, toRgb(s.color1));
+        gl.uniform3fv(u.uColor2, toRgb(s.color2));
+        gl.uniform3fv(u.uColor3, toRgb(s.color3));
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.bindVertexArray(vao);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+      function wake() {
+        quiet = 0;
+        if (!raf && visible && !document.hidden) {
+          last = 0;
+          raf = requestAnimationFrame(frame);
+        }
+      }
+      function resize() {
+        view.width = Math.max(1, container.clientWidth);
+        view.height = Math.max(1, container.clientHeight);
+        view.ratio = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.round(view.width * view.ratio));
+        canvas.height = Math.max(1, Math.round(view.height * view.ratio));
+        draw();
+        wake();
+      }
+      function frame(now) {
+        raf = 0;
+        if (!visible || document.hidden) return;
+        var dt = last ? clamp((now - last) / 1000, 0, 1 / 20) : 1 / 60;
+        last = now;
+        clock += dt;
+        if (!reduce) {
+          wave += dt * s.speed;
+          sweep += dt * s.sweepSpeed;
+        }
+        var target = toUv(pointer.x, pointer.y);
+        var follow = 1 - Math.exp(-dt / 0.09);
+        mouse.x += (target[0] - mouse.x) * follow;
+        mouse.y += (target[1] - mouse.y) * follow;
+        presence += ((pointer.inside && s.mouseInteraction ? 1 : 0) - presence) * (1 - Math.exp(-dt / 0.3));
+        var busy = (!reduce && (s.speed !== 0 || s.sweepSpeed !== 0)) || presence > 0.001;
+        for (var k = 0; k < MAX_PINGS; k++) {
+          if (pings[k * 3 + 2] < 0) continue;
+          pings[k * 3 + 2] += dt;
+          if (pings[k * 3 + 2] > 4) pings[k * 3 + 2] = -1;
+          else busy = true;
+        }
+        draw();
+        quiet = busy ? 0 : quiet + dt;
+        if (quiet < 0.5) raf = requestAnimationFrame(frame);
+      }
+      function locate(e) {
+        var rect = container.getBoundingClientRect();
+        var x = e.clientX - rect.left;
+        var y = e.clientY - rect.top;
+        return { x: x, y: y, inside: x >= 0 && y >= 0 && x <= rect.width && y <= rect.height };
+      }
+      window.addEventListener('pointermove', function (e) {
+        var loc = locate(e);
+        var was = pointer.inside;
+        pointer.inside = loc.inside;
+        if (loc.inside) {
+          pointer.x = loc.x;
+          pointer.y = loc.y;
+          if (!was || !mouse.ready) {
+            var uv = toUv(loc.x, loc.y);
+            mouse.x = uv[0];
+            mouse.y = uv[1];
+            mouse.ready = true;
+          }
+        }
+        if (loc.inside || was) wake();
+      }, { passive: true });
+      window.addEventListener('pointerdown', function (e) {
+        if (s.clickEffect !== 'ping' || reduce) return;
+        var loc = locate(e);
+        if (!loc.inside) return;
+        var uv = toUv(loc.x, loc.y);
+        pings[pingIndex * 3] = uv[0];
+        pings[pingIndex * 3 + 1] = uv[1];
+        pings[pingIndex * 3 + 2] = 0;
+        pingIndex = (pingIndex + 1) % MAX_PINGS;
+        wake();
+      }, { passive: true });
+      new ResizeObserver(resize).observe(container);
+      new IntersectionObserver(function (entries) {
+        visible = entries.some(function (e) { return e.isIntersecting; });
+        if (visible) wake();
+      }).observe(container);
+      resize();
+    })();
+  </script>
+  <script>
+    (function () {
+      var reveals = document.querySelectorAll('.reveal-up');
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); } });
+        }, { threshold: 0.12 });
+        reveals.forEach(function (el) { io.observe(el); });
+      } else { reveals.forEach(function (el) { el.classList.add('is-visible'); }); }
+
+      var portal = document.getElementById('agent-portal');
+      var circle = document.getElementById('portal-circle');
+      var portalTimer = null;
+      document.querySelectorAll('[data-launch-portal]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          portal.hidden = false;
+          circle.classList.remove('anim-portal');
+          void circle.offsetWidth;
+          circle.classList.add('anim-portal');
+          clearTimeout(portalTimer);
+          portalTimer = setTimeout(function () { window.location.href = '/app'; }, 800);
+        });
+      });
+      document.getElementById('close-portal').addEventListener('click', function () {
+        clearTimeout(portalTimer);
+        portal.hidden = true;
+      });
+
+      var shields = document.querySelectorAll('[data-shield]');
+      var pctEl = document.getElementById('shield-pct');
+      shields.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          btn.classList.toggle('border-primary');
+          btn.classList.toggle('bg-surface-container');
+          btn.classList.toggle('is-active');
+          var icon = btn.querySelector('.material-symbols-outlined');
+          icon.classList.toggle('text-primary');
+          var activeCount = document.querySelectorAll('[data-shield].is-active').length;
+          var pct = Math.round((activeCount / 7) * 80);
+          pctEl.textContent = pct + '%';
+        });
+      });
+
+      // FluxLines WebGL2 Shader (Hero Section Only)
+      (function initFluxLines() {
+        var container = document.getElementById('flux-lines-hero');
+        var host = document.getElementById('hero-gateway-box');
+        var canvas = document.getElementById('flux-lines-canvas');
+        if (!container || !host || !canvas) return;
+        var gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
+        if (!gl) return;
+
+        var MAX_COLORS = 8;
+        var INTRO_SECONDS = 1.8;
+        var VERTEX = '#version 300 es\nin vec2 aPosition;\nvoid main() { gl_Position = vec4(aPosition, 0.0, 1.0); }';
+        var FIELD = [
+          'float hash(vec3 p3) { p3 = fract(p3 * 0.1031); p3 += dot(p3, p3.zyx + 33.33); return fract((p3.x + p3.y) * p3.z); }',
+          'float smin(float a, float b, float k) { float r = exp2(-a / k) + exp2(-b / k); return -k * log2(r); }',
+          'float sinlerp(float a, float b, float w) { return mix(a, b, (sin(w * 3.14159265 - 3.14159265 / 2.0) + 1.0) / 2.0); }',
+          'float vn(vec2 p, float s, float seed) {',
+          '  vec2 cellp = floor(p / s); vec2 relp = mod(p, s);',
+          '  float g1 = hash(vec3(cellp, seed)); float g2 = hash(vec3(cellp.x + 1.0, cellp.y, seed));',
+          '  float g3 = hash(vec3(cellp.x + 1.0, cellp.y + 1.0, seed)); float g4 = hash(vec3(cellp.x, cellp.y + 1.0, seed));',
+          '  float bx = sinlerp(g1, g2, relp.x / s); float tx = sinlerp(g4, g3, relp.x / s);',
+          '  return sinlerp(bx, tx, relp.y / s);',
+          '}',
+          'float dbn(vec2 p, float s, float seed) {',
+          '  float o = s / 2.0;',
+          '  float n0 = vn(p, s, seed); float n1 = vn(p + vec2(o, o), s, seed + 0.1);',
+          '  float n2 = vn(p + vec2(-o, o), s, seed + 0.2); float n3 = vn(p + vec2(o, -o), s, seed + 0.3);',
+          '  float n4 = vn(p + vec2(-o, -o), s, seed + 0.4);',
+          '  return (2.0 * n0 + 1.5 * n1 + 1.25 * n2 + 1.125 * n3 + n4) / 7.0;',
+          '}'
+        ].join('\n');
+        var FRAGMENT = [
+          '#version 300 es',
+          'precision highp float;',
+          'precision highp int;',
+          'uniform vec2 uResolution; uniform float uTime; uniform vec2 uFlow; uniform float uSpeed;',
+          'uniform float uScale; uniform float uTurbulence; uniform float uFluidity; uniform float uRimWidth;',
+          'uniform float uSharpness; uniform float uShimmer; uniform float uGlow; uniform float uLine;',
+          'uniform float uMaxHalf; uniform vec3 uColors[' + MAX_COLORS + ']; uniform int uColorCount;',
+          'uniform vec4 uMagnet; uniform vec4 uSwirl; uniform float uReveal; uniform float uLight;',
+          'uniform float uOpaque; uniform vec3 uBackground; uniform float uOpacity;',
+          'out vec4 outColor;',
+          FIELD,
+          'vec3 palette(float h) {',
+          '  float x = clamp(h, 0.0, 1.0) * float(uColorCount - 1);',
+          '  int i = int(floor(x)); int j = min(i + 1, uColorCount - 1);',
+          '  return mix(uColors[i], uColors[j], smoothstep(0.0, 1.0, x - float(i)));',
+          '}',
+          'void main() {',
+          '  float ref = 700.0 / max(uScale, 0.05);',
+          '  vec2 frag = gl_FragCoord.xy;',
+          '  vec2 toMagnet = (frag - uMagnet.xy) / uResolution.y;',
+          '  float pull = uMagnet.z * exp(-dot(toMagnet, toMagnet) / (uMagnet.w * uMagnet.w));',
+          '  if (pull > 0.001) { float angle = pull * 0.55; float c = cos(angle); float s = sin(angle); frag = uMagnet.xy + mat2(c, s, -s, c) * (frag - uMagnet.xy); }',
+          '  if (uSwirl.w > 0.0) { vec2 d = frag - uSwirl.xy; float reach = uSwirl.z; float angle = uSwirl.w * exp(-dot(d, d) / (reach * reach)); float c = cos(angle); float s = sin(angle); frag = uSwirl.xy + mat2(c, s, -s, c) * d; }',
+          '  vec2 p = frag / uResolution.y * ref;',
+          '  float spd = 200.0 * uSpeed; float t = uTime; vec2 dir = uFlow; vec2 perp = vec2(-dir.y, dir.x);',
+          '  float distort1 = vn(p + perp * (t * spd), 60.0, 10.0) * 50.0 * uTurbulence;',
+          '  float distort2 = vn(p - perp * (t * spd), 120.0, 15.0) * 100.0 * uTurbulence;',
+          '  float peaks = dbn(p + distort1 + dir * (t * spd * 0.5), 40.0, 1.0);',
+          '  float peaks2 = dbn(p + distort2 - dir * (t * spd * 0.5), 40.0, 0.0);',
+          '  float field = smin(peaks, peaks2, max(uFluidity, 0.001));',
+          '  float slope = length(vec2(dFdx(field), dFdy(field)));',
+          '  float gap = abs(field - 0.4); float pixels = gap / max(slope, 1e-6);',
+          '  float halfBand = max(uRimWidth, 0.001) * 0.5;',
+          '  float across = max(gap / halfBand, pixels / uMaxHalf);',
+          '  float band = 5.0 * uRimWidth * (1.0 - across);',
+          '  float reveal = smoothstep(0.2, 0.85, pull);',
+          '  float shimmer = vn(p + dir * (t * spd * 0.5), 60.0, 12.0) * uShimmer * (1.0 - reveal * 0.75);',
+          '  float lit = clamp(band - shimmer, 0.0, 1.0);',
+          '  float glow = pow(lit, uSharpness) * uGlow * (1.0 + reveal * 0.25);',
+          '  float core = uLine > 0.0 ? smoothstep(uLine + 0.75, uLine - 0.75, pixels) * max(smoothstep(0.08, 0.6, glow), reveal) : 0.0;',
+          '  float shine = clamp(glow, 0.0, 1.0); float energy = max(shine * shine, core * 0.85) * uReveal;',
+          '  float h = clamp(0.5 + (peaks - peaks2) * 0.8, 0.0, 1.0);',
+          '  vec3 tint = palette(h);',
+          '  vec3 light = tint * energy * uOpacity;',
+          '  outColor = vec4(light, max(light.r, max(light.g, light.b)));',
+          '}'
+        ].join('\n');
+
+        function compile(type, src) {
+          var sh = gl.createShader(type);
+          if (!sh) return null;
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          if (gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return sh;
+          gl.deleteShader(sh);
+          return null;
+        }
+        var vs = compile(gl.VERTEX_SHADER, VERTEX);
+        var fs = compile(gl.FRAGMENT_SHADER, FRAGMENT);
+        var prog = gl.createProgram();
+        if (!vs || !fs || !prog) return;
+        gl.attachShader(prog, vs); gl.attachShader(prog, fs);
+        gl.bindAttribLocation(prog, 0, 'aPosition');
+        gl.linkProgram(prog);
+        gl.deleteShader(vs); gl.deleteShader(fs);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+
+        var u = {};
+        var uCount = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS);
+        for (var i = 0; i < uCount; i++) {
+          var info = gl.getActiveUniform(prog, i);
+          if (info) u[info.name.replace('[0]', '')] = gl.getUniformLocation(prog, info.name);
+        }
+
+        var buffer = gl.createBuffer();
+        var vao = gl.createVertexArray();
+        gl.bindVertexArray(vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+        var palette = new Float32Array(MAX_COLORS * 3);
+        var colors = [
+          [0.2235, 1.0, 0.4157], // #39FF6A
+          [0.7765, 0.9569, 0.1961], // #C6F432
+          [0.1216, 0.4784, 0.2275]  // #1F7A3A
+        ];
+        colors.forEach(function (rgb, idx) { palette.set(rgb, idx * 3); });
+
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var pointer = { x: 0, y: 0, inside: false };
+        var magnet = { x: 0, y: 0, active: 0 };
+        var swirl = { x: 0, y: 0, age: 10 };
+        var time = 0, reveal = reduce ? 1 : 0, raf = 0, last = 0, visible = true;
+
+        function render() {
+          var ratio = canvas.width / Math.max(1, container.clientWidth);
+          var intro = Math.min(1, reveal);
+          gl.viewport(0, 0, canvas.width, canvas.height);
+          gl.useProgram(prog);
+          gl.bindVertexArray(vao);
+          gl.uniform2f(u.uResolution, canvas.width, canvas.height);
+          gl.uniform1f(u.uTime, time);
+          gl.uniform2f(u.uFlow, 0, -1);
+          gl.uniform1f(u.uSpeed, 0.5);
+          gl.uniform1f(u.uScale, 1.6);
+          gl.uniform1f(u.uTurbulence, 1.0);
+          gl.uniform1f(u.uFluidity, 0.1);
+          gl.uniform1f(u.uRimWidth, 0.2);
+          gl.uniform1f(u.uSharpness, 2.5);
+          gl.uniform1f(u.uShimmer, 1.5);
+          gl.uniform1f(u.uGlow, 2.0);
+          gl.uniform1f(u.uLine, 1.0 * ratio * 0.5);
+          gl.uniform1f(u.uMaxHalf, 28 * ratio);
+          gl.uniform3fv(u.uColors, palette);
+          gl.uniform1i(u.uColorCount, colors.length);
+          gl.uniform4f(u.uMagnet, magnet.x, magnet.y, magnet.active, 0.35);
+          var age = swirl.age;
+          var twist = 1.9 * Math.min(1, age / 0.23) * Math.exp(-Math.max(0, age - 0.23) * 1.1);
+          gl.uniform4f(u.uSwirl, swirl.x, swirl.y, canvas.height * 0.22 * (1 + age * 0.5), age < 6 ? twist : 0);
+          gl.uniform1f(u.uReveal, intro * intro * (3 - 2 * intro));
+          gl.uniform1f(u.uLight, 0);
+          gl.uniform1f(u.uOpaque, 0);
+          gl.uniform3f(u.uBackground, 0.02, 0.043, 0.027);
+          gl.uniform1f(u.uOpacity, 0.82);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+
+        function frame(now) {
+          raf = 0;
+          if (!visible || document.hidden) return;
+          var dt = last ? Math.min(0.05, Math.max(0.0005, (now - last) / 1000)) : 1 / 60;
+          last = now;
+          if (!reduce) time += dt;
+          swirl.age += dt;
+          if (!reduce && reveal < 1) reveal = Math.min(1, reveal + dt / INTRO_SECONDS);
+          else reveal = 1;
+          var engaged = pointer.inside;
+          var follow = 1 - Math.exp(-dt / 0.15);
+          if (engaged) {
+            magnet.x += (pointer.x - magnet.x) * follow;
+            magnet.y += (pointer.y - magnet.y) * follow;
+          }
+          var target = engaged ? 1 : 0;
+          magnet.active += (target - magnet.active) * (1 - Math.exp(-dt / 0.3));
+          if (Math.abs(target - magnet.active) < 0.001) magnet.active = target;
+          render();
+          if (!reduce || magnet.active !== target || reveal < 1 || swirl.age < 6) {
+            raf = requestAnimationFrame(frame);
+          } else { last = 0; }
+        }
+
+        function wake() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame); }
+        function resize() {
+          var w = Math.max(1, container.clientWidth);
+          var h = Math.max(1, container.clientHeight);
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.max(1, Math.round(w * dpr));
+          canvas.height = Math.max(1, Math.round(h * dpr));
+          render(); wake();
+        }
+        function locate(e) {
+          var rect = host.getBoundingClientRect();
+          var x = e.clientX - rect.left;
+          var y = e.clientY - rect.top;
+          var ratio = canvas.width / Math.max(1, rect.width);
+          pointer.inside = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
+          pointer.x = x * ratio;
+          pointer.y = (rect.height - y) * ratio;
+        }
+        host.addEventListener('pointermove', function (e) {
+          var was = pointer.inside;
+          locate(e);
+          if (pointer.inside && !was && magnet.active < 0.05) { magnet.x = pointer.x; magnet.y = pointer.y; }
+          wake();
+        }, { passive: true });
+        host.addEventListener('pointerdown', function (e) {
+          locate(e);
+          if (!pointer.inside || reduce) return;
+          swirl.x = pointer.x; swirl.y = pointer.y; swirl.age = 0; wake();
+        }, { passive: true });
+        host.addEventListener('pointerleave', function () { pointer.inside = false; });
+
+        if ('ResizeObserver' in window) new ResizeObserver(resize).observe(container);
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver(function (entries) {
+            visible = entries.some(function (en) { return en.isIntersecting; });
+            if (visible) { last = 0; wake(); }
+          }).observe(container);
+        }
+        resize();
+      })();
+    })();
+  </script>
+  <script>
+    (function () {
+      var steps = [
+        { badge: 'ACTIVE NODE // 01', title: 'YOU TELL YOUR SETUP', desc: 'Answer 5 quick questions in SENTRY: your role, industry, what you want to protect, location, and your current main security tool.', prog: 'STEP 01 / 05' },
+        { badge: 'ACTIVE NODE // 02', title: 'THE MODEL SCORES 8 ATTACK TYPES', desc: 'Our ML model computes a baseline attack-success probability (~50%) across 8 common cyber-attack categories.', prog: 'STEP 02 / 05' },
+        { badge: 'ACTIVE NODE // 03', title: 'EXPERT BOOST RANKS YOUR TOP 3', desc: 'Domain-weighted rules adjust the scores for your exact setup and surface the top 3 threats to tackle first.', prog: 'STEP 03 / 05' },
+        { badge: 'ACTIVE NODE // 04', title: 'YOU TICK 7 PRECAUTIONS', desc: 'Toggle MFA, patching, AV/EDR, firewall + VPN, 3-2-1 backups, phishing awareness, and password manager.', prog: 'STEP 04 / 05' },
+        { badge: 'ACTIVE NODE // 05', title: 'RISK DROPS LIVE (MAX 80%)', desc: 'Watch your Protection climb to 80% as shields activate. Protection % is a heuristic from security best practices, not learned from the dataset.', prog: 'STEP 05 / 05' }
+      ];
+      var nodes = document.querySelectorAll('.map-node');
+      nodes.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var i = parseInt(btn.getAttribute('data-step'), 10);
+          var s = steps[i];
+          document.getElementById('detail-badge').textContent = s.badge;
+          document.getElementById('detail-title').textContent = s.title;
+          document.getElementById('detail-desc').textContent = s.desc;
+          document.getElementById('map-progress').textContent = s.prog;
+          nodes.forEach(function (n) {
+            n.classList.remove('border-secondary', 'text-secondary', 'border-primary');
+            n.classList.add('border-outline', 'text-primary');
+          });
+          btn.classList.remove('border-outline', 'text-primary');
+          btn.classList.add('border-secondary', 'text-secondary');
+        });
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      var form = document.getElementById('contact-form');
+      var status = document.getElementById('form-status');
+      var btn = document.getElementById('submit-btn');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        btn.querySelector('span').textContent = 'SENDING...';
+        setTimeout(function () {
+          btn.querySelector('span').textContent = 'SENT ✓';
+          status.hidden = false;
+        }, 450);
+      });
+    })();
+  </script>
+  
+  <script>
+    (function () {
+      var navLinks = document.querySelectorAll('#constant-nav a[data-nav-sec]');
+      var secIds = ['home', 'about', 'agent', 'map', 'contact'];
+      if ('IntersectionObserver' in window) {
+        var navObs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              var id = entry.target.id;
+              navLinks.forEach(function (a) {
+                a.classList.toggle('nav-active', a.getAttribute('data-nav-sec') === id);
+              });
+            }
+          });
+        }, { threshold: 0.2, rootMargin: '-80px 0px -45% 0px' });
+        secIds.forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) navObs.observe(el);
+        });
+      }
+    })();
+  </script>
+
+  <script src="/static/vendor/lenis.min.js" defer></script>
+  <script src="/static/vendor/gsap.min.js" defer></script>
+  <script src="/static/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="/static/js/bastion-motion.js" defer></script>
+</body>
+</html>

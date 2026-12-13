@@ -1,0 +1,381 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Map — How SENTRY Works</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#39FF6A',
+        'on-primary': '#050B07',
+        'secondary': '#C6F432',
+        'on-secondary': '#050B07',
+        'tertiary': '#FFB27A',
+        'on-tertiary': '#050B07',
+        'mid-green': '#1F7A3A',
+        'on-mid-green': '#FFFFFF',
+        'surface': '#050B07',
+        'on-surface': '#E8E8C6',
+        'surface-container-low': '#0B1F14',
+        'on-surface-container-low': '#E8E8C6',
+        'surface-container': '#151E14',
+        'on-surface-container': '#DBE6D5',
+        'surface-container-high': '#252525',
+        'on-surface-container-high': '#E8E8C6',
+        'surface-cream': '#E8E8C6',
+        'on-surface-cream': '#151E14',
+        'olive': '#474744',
+        'on-olive': '#E8E8C6',
+        'outline': '#536152',
+        'outline-variant': '#253425',
+        'error': '#FF5449',
+        'on-error': '#050B07',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'section-lg': '96px',
+        'page-margin': '40px',
+        'page-margin-mobile': '16px',
+      },
+      fontFamily: {
+        'display': ['"Anton"', 'sans-serif'],
+        'headline': ['"Anton"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Space Grotesk"', 'sans-serif'],
+        'label': ['"JetBrains Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['88px', { lineHeight: '84px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['64px', { lineHeight: '62px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['44px', { lineHeight: '46px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.75px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'micro': '200ms',
+        'reveal': '800ms',
+        'draw-svg': '1200ms',
+        'portal': '1000ms',
+      },
+      transitionDelay: {
+        'micro': '0ms',
+        'reveal': '0ms',
+        'draw-svg': '0ms',
+        'portal': '0ms',
+      },
+      transitionTimingFunction: {
+        'micro': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'reveal': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'draw-svg': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'portal': 'cubic-bezier(0.87, 0, 0.13, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=JetBrains+Mono:wght@500;600&amp;family=Space+Grotesk:wght@400;600;700&amp;family=Syne:ital,wght@0,700;1,700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .font-accent { font-family: 'Syne', sans-serif; }
+    @keyframes spin-node { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes pulse-node { 0%, 100% { opacity: 0.5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.12); } }
+    .anim-spin-node { animation: spin-node 26s linear infinite; transform-origin: center; }
+    .anim-pulse-node { animation: pulse-node 2.4s ease-in-out infinite; transform-origin: center; }
+    .reveal-up { opacity: 0; transform: translateY(24px); transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .reveal-up.is-visible { opacity: 1; transform: translateY(0); }
+    @media (prefers-reduced-motion: reduce) {
+      .anim-spin-node, .anim-pulse-node { animation: none !important; }
+      .reveal-up { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="/static/css/bastion.css">
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-secondary selection:text-on-secondary">
+
+  <!-- Shared Navigation Shell -->
+  <header class="sticky top-0 z-40 px-page-margin pt-4 pb-2 bg-surface/90">
+    <nav aria-label="Primary" class="max-w-[1360px] mx-auto flex items-center justify-between rounded-full border border-outline bg-surface-container-low px-6 py-3">
+      <a href="/" class="flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-primary">
+        <span class="w-3 h-3 rounded-full bg-primary inline-block"></span>
+        <span class="font-headline text-title-lg tracking-wider text-on-surface uppercase">BASTION</span>
+        <span class="font-label text-label-sm text-primary hidden sm:inline">// TRIGON 2.0</span>
+      </a>
+      <ul class="flex items-center gap-8">
+        <li><a href="/" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">Home</a></li>
+        <li><a href="/about" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">About</a></li>
+        <li><a href="/gateway" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">Agent</a></li>
+        <li><a href="/workflow" class="font-label text-label-md uppercase text-secondary border-b-2 border-secondary pb-1">Map</a></li>
+        <li><a href="/contact" class="font-label text-label-md uppercase text-on-surface hover:text-primary transition-colors duration-micro">Contact</a></li>
+      </ul>
+      <a href="/gateway" class="inline-flex items-center gap-2 rounded-full bg-secondary text-on-secondary px-5 py-2.5 font-label text-label-md uppercase tracking-wider transition-transform duration-micro hover:scale-105">
+        <span>ENTER AGENT ↗</span>
+      </a>
+    </nav>
+  </header>
+
+  <main class="min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <main class="min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- 01 // WINDING WORKFLOW MAP (Adapted from reference in Bastion tokens) -->
+    <section class="relative overflow-hidden px-page-margin pt-12 pb-16 max-w-[1360px] mx-auto">
+      <!-- Top Editorial Header (Left Title + Right Summary) -->
+      <div class="grid grid-cols-12 gap-gutter-lg items-end mb-8 relative z-20">
+        <div class="col-span-12 lg:col-span-8">
+          <span class="font-label text-label-md text-primary uppercase block mb-2">04 / 05 // SYSTEM WORKFLOW MAP</span>
+          <h1 class="font-headline text-display-xl uppercase text-on-surface text-balance">
+            FIVE STEPS, THEN<br>STEADY <span class="font-accent italic text-secondary">GUARD</span><span class="text-primary">.</span>
+          </h1>
+        </div>
+        <div class="col-span-12 lg:col-span-4 lg:pb-2">
+          <p class="font-body text-body-md text-on-surface-container">
+            We take your 30-second setup profile, score 8 real attack vectors, and lock in 7 practical shields for up to 80% protection.
+          </p>
+        </div>
+      </div>
+
+      <!-- Decorative Curled Cyber-Tape Ribbons (Left & Right Edges, Bastion Lime/Green) -->
+      <svg viewBox="0 0 220 280" class="hidden xl:block pointer-events-none absolute left-0 top-[420px] w-44 h-56 z-10 opacity-90" aria-hidden="true">
+        <path d="M-10,30 C95,10 135,70 75,130 C25,180 140,210 110,255 C85,280 20,260 -10,275" fill="none" stroke="#C6F432" stroke-width="22" stroke-linecap="round"></path>
+        <path d="M-10,30 C95,10 135,70 75,130 C25,180 140,210 110,255 C85,280 20,260 -10,275" fill="none" stroke="#050B07" stroke-width="2" stroke-dasharray="10 14"></path>
+      </svg>
+      <svg viewBox="0 0 240 240" class="hidden xl:block pointer-events-none absolute right-0 top-[210px] w-52 h-52 z-10 opacity-90" aria-hidden="true">
+        <path d="M250,40 C170,80 110,15 80,65 C55,105 135,125 115,85 C100,55 45,95 65,145 C85,195 185,195 250,230" fill="none" stroke="#39FF6A" stroke-width="20" stroke-linecap="round"></path>
+        <path d="M250,40 C170,80 110,15 80,65 C55,105 135,125 115,85 C100,55 45,95 65,145 C85,195 185,195 250,230" fill="none" stroke="#050B07" stroke-width="2" stroke-dasharray="8 12"></path>
+      </svg>
+
+      <!-- Winding Path + 5 Numbered Nodes Canvas -->
+      <div class="relative mx-auto max-w-[1100px] min-h-[980px] z-20">
+        <!-- Continuous Winding SVG Path with Loop & Arrowhead -->
+        <svg viewBox="0 0 1100 980" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="bastionPathGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#C6F432"></stop>
+              <stop offset="35%" stop-color="#39FF6A"></stop>
+              <stop offset="100%" stop-color="#39FF6A" stop-opacity="0.7"></stop>
+            </linearGradient>
+          </defs>
+          <!-- Outer soft glow track -->
+          <path d="M -40,85 C 120,25 320,55 375,145 C 455,275 495,380 420,460 C 345,540 230,485 270,395 C 310,305 495,415 655,545 C 745,620 685,720 610,775 C 520,840 675,925 835,935 C 960,945 1040,955 1140,960" fill="none" stroke="rgba(57,255,106,0.16)" stroke-width="14" stroke-linecap="round"></path>
+          <!-- Crisp main winding line -->
+          <path d="M -40,85 C 120,25 320,55 375,145 C 455,275 495,380 420,460 C 345,540 230,485 270,395 C 310,305 495,415 655,545 C 745,620 685,720 610,775 C 520,840 675,925 835,935 C 960,945 1040,955 1140,960" fill="none" stroke="url(#bastionPathGrad)" stroke-width="3" stroke-linecap="round"></path>
+          <!-- Animated traveling pulse along the path -->
+          <path d="M -40,85 C 120,25 320,55 375,145 C 455,275 495,380 420,460 C 345,540 230,485 270,395 C 310,305 495,415 655,545 C 745,620 685,720 610,775 C 520,840 675,925 835,935 C 960,945 1040,955 1140,960" fill="none" stroke="#C6F432" stroke-width="4" stroke-dasharray="28 140" stroke-linecap="round">
+            <animate attributeName="stroke-dashoffset" from="0" to="-336" dur="6s" repeatCount="indefinite"></animate>
+          </path>
+          <!-- Directional Arrowhead before Node 03 -->
+          <polygon points="602,494 620,515 595,512" fill="#C6F432"></polygon>
+        </svg>
+
+        <!-- NODE 01 (Top-Left Curve, Text Right) -->
+        <div class="relative md:absolute md:left-[375px] md:top-[105px] flex items-start gap-5 mb-8 md:mb-0 max-w-sm">
+          <button type="button" data-step="0" class="map-node shrink-0 w-14 h-14 rounded-full bg-surface-container-low border-2 border-secondary text-secondary font-headline text-title-lg flex items-center justify-center ring-4 ring-surface transition-transform duration-micro hover:scale-110">
+            01
+          </button>
+          <div class="pt-1">
+            <h2 class="font-headline text-headline-lg uppercase text-on-surface">TELL SETUP</h2>
+            <p class="font-body text-body-md text-on-surface-container mt-1">
+              Answer 5 quick inputs in SENTRY: your role, industry, target asset, location, and current security tool.
+            </p>
+          </div>
+        </div>
+
+        <!-- NODE 02 (Middle-Left Above Loop, Text Right) -->
+        <div class="relative md:absolute md:left-[425px] md:top-[305px] flex items-start gap-5 mb-8 md:mb-0 max-w-sm">
+          <button type="button" data-step="1" class="map-node shrink-0 w-14 h-14 rounded-full bg-surface-container-low border-2 border-outline text-primary font-headline text-title-lg flex items-center justify-center ring-4 ring-surface transition-transform duration-micro hover:scale-110 hover:border-primary">
+            02
+          </button>
+          <div class="pt-1">
+            <h2 class="font-headline text-headline-lg uppercase text-on-surface">SCORE 8 ATTACKS</h2>
+            <p class="font-body text-body-md text-on-surface-container mt-1">
+              Our ML pipeline scores 8 cyber-attack vectors and establishes your honest baseline risk (~50% mean).
+            </p>
+          </div>
+        </div>
+
+        <!-- NODE 03 (Middle-Right Below Arrow, Text Left) -->
+        <div class="relative md:absolute md:left-[335px] md:top-[525px] flex flex-row-reverse md:flex-row items-start gap-5 mb-8 md:mb-0 max-w-sm md:text-right">
+          <div class="pt-1">
+            <h2 class="font-headline text-headline-lg uppercase text-on-surface">RANK TOP 3</h2>
+            <p class="font-body text-body-md text-on-surface-container mt-1">
+              Domain-weighted +0.20 expert boost surfaces the top 3 threats tailored to your exact setup.
+            </p>
+          </div>
+          <button type="button" data-step="2" class="map-node shrink-0 w-14 h-14 rounded-full bg-surface-container-low border-2 border-outline text-primary font-headline text-title-lg flex items-center justify-center ring-4 ring-surface transition-transform duration-micro hover:scale-110 hover:border-primary">
+            03
+          </button>
+        </div>
+
+        <!-- NODE 04 (Lower-Center Curve, Text Left) -->
+        <div class="relative md:absolute md:left-[265px] md:top-[735px] flex flex-row-reverse md:flex-row items-start gap-5 mb-8 md:mb-0 max-w-sm md:text-right">
+          <div class="pt-1">
+            <h2 class="font-headline text-headline-lg uppercase text-on-surface">TICK 7 SHIELDS</h2>
+            <p class="font-body text-body-md text-on-surface-container mt-1">
+              Toggle MFA, auto-patching, AV/EDR, firewall + VPN, 3-2-1 backups, anti-phish, and password manager.
+            </p>
+          </div>
+          <button type="button" data-step="3" class="map-node shrink-0 w-14 h-14 rounded-full bg-surface-container-low border-2 border-outline text-primary font-headline text-title-lg flex items-center justify-center ring-4 ring-surface transition-transform duration-micro hover:scale-110 hover:border-primary">
+            04
+          </button>
+        </div>
+
+        <!-- NODE 05 (Bottom-Right Exit Curve, Text Right) -->
+        <div class="relative md:absolute md:left-[750px] md:top-[825px] flex items-start gap-5 mb-8 md:mb-0 max-w-xs">
+          <button type="button" data-step="4" class="map-node shrink-0 w-14 h-14 rounded-full bg-surface-container-low border-2 border-outline text-secondary font-headline text-title-lg flex items-center justify-center ring-4 ring-surface transition-transform duration-micro hover:scale-110 hover:border-primary">
+            05
+          </button>
+          <div class="pt-1">
+            <h2 class="font-headline text-headline-lg uppercase text-secondary">80% GUARD</h2>
+            <p class="font-body text-body-md text-on-surface-container mt-1">
+              Watch your protection climb live to 80% as risk drops.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Active Node Detail Panel -->
+      <div class="mt-8 rounded-xl border border-primary bg-surface-container-low p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-20">
+        <div class="flex flex-col gap-2 max-w-2xl">
+          <div class="flex items-center gap-4">
+            <span id="detail-badge" class="font-label text-label-md text-primary uppercase">ACTIVE NODE // 01</span>
+            <span id="map-progress" class="font-label text-label-sm text-secondary">STEP 01 / 05</span>
+          </div>
+          <h3 id="detail-title" class="font-headline text-headline-lg text-secondary uppercase">YOU TELL YOUR SETUP</h3>
+          <p id="detail-desc" class="font-body text-body-lg text-on-surface">
+            Answer 5 quick questions in SENTRY: your role, industry, what you want to protect, location, and your current main security tool.
+          </p>
+          <p class="font-label text-label-sm text-primary mt-1">
+            Protection % is a heuristic from security best practices, not learned from the dataset.
+          </p>
+        </div>
+        <a href="/gateway" class="inline-flex items-center gap-2 rounded-full bg-secondary text-on-secondary px-7 py-4 font-label text-label-lg uppercase shrink-0 transition-transform duration-micro hover:scale-105">
+          <span>ENTER AGENT ↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 03 // FAQ ACCORDION (CREAM BAND) -->
+    <section class="bg-surface-cream text-on-surface-cream py-section px-page-margin">
+      <div class="max-w-[1360px] mx-auto flex flex-col gap-8">
+        <h2 class="font-headline text-headline-lg uppercase text-on-surface-cream">03 // FREQUENTLY ASKED</h2>
+        <div class="flex flex-col gap-3">
+          <details open class="rounded-lg border border-outline bg-surface text-on-surface p-5">
+            <summary class="font-title text-title-md cursor-pointer flex items-center justify-between">
+              <span>Why is max protection capped at 80%?</span>
+              <span class="font-label text-primary">+</span>
+            </summary>
+            <p class="font-body text-body-md text-on-surface-container mt-3">
+              No system is 100% unhackable. Capping at 80% keeps expectations honest. Protection % is a heuristic from security best practices, not learned from the dataset.
+            </p>
+          </details>
+          <details class="rounded-lg border border-outline bg-surface text-on-surface p-5">
+            <summary class="font-title text-title-md cursor-pointer flex items-center justify-between">
+              <span>Where does the real SENTRY agent run?</span>
+              <span class="font-label text-primary">+</span>
+            </summary>
+            <p class="font-body text-body-md text-on-surface-container mt-3">
+              This 5-page site is the animated showcase. Clicking &#34;ENTER AGENT ↗&#34; launches the separate Streamlit SENTRY application.
+            </p>
+          </details>
+          <details class="rounded-lg border border-outline bg-surface text-on-surface p-5">
+            <summary class="font-title text-title-md cursor-pointer flex items-center justify-between">
+              <span>What are the 7 precautions?</span>
+              <span class="font-label text-primary">+</span>
+            </summary>
+            <p class="font-body text-body-md text-on-surface-container mt-3">
+              MFA, OS &amp; app patching, antivirus/EDR, firewall + VPN, 3-2-1 backups, phishing awareness, and a password manager.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Footer -->
+  <footer class="bg-surface text-on-surface border-t border-outline px-page-margin py-12">
+    <div class="max-w-[1360px] mx-auto flex flex-col gap-8">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+        <div>
+          <p class="font-headline text-headline-lg uppercase text-on-surface">BASTION // SENTRY AI<span class="text-primary">.</span></p>
+          <p class="font-label text-label-sm text-primary mt-2">Protection % is a heuristic from security best practices, not learned from the dataset.</p>
+        </div>
+        <a href="/gateway" class="inline-flex items-center gap-2 rounded-full bg-secondary text-on-secondary px-5 py-2.5 font-label text-label-md uppercase">
+          <span>ENTER AGENT ↗</span>
+        </a>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-4 border-t border-outline-variant pt-6 font-label text-label-sm text-on-surface">
+        <span>© 2026 BASTION — TRIGON 2.0 DOOMSDAY DATA HACKATHON</span>
+        <div class="flex items-center gap-6">
+          <a href="/" class="hover:text-primary">HOME</a>
+          <a href="/about" class="hover:text-primary">ABOUT</a>
+          <a href="/gateway" class="hover:text-primary">AGENT</a>
+          <a href="/workflow" class="hover:text-primary">MAP</a>
+          <a href="/contact" class="hover:text-primary">CONTACT</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var steps = [
+        { badge: 'ACTIVE NODE // 01', title: 'YOU TELL YOUR SETUP', desc: 'Answer 5 quick questions in SENTRY: your role, industry, what you want to protect, location, and your current main security tool.', prog: 'STEP 01 / 05' },
+        { badge: 'ACTIVE NODE // 02', title: 'THE MODEL SCORES 8 ATTACK TYPES', desc: 'Our ML model computes a baseline attack-success probability (~50%) across 8 common cyber-attack categories.', prog: 'STEP 02 / 05' },
+        { badge: 'ACTIVE NODE // 03', title: 'EXPERT BOOST RANKS YOUR TOP 3', desc: 'Domain-weighted rules adjust the scores for your exact setup and surface the top 3 threats to tackle first.', prog: 'STEP 03 / 05' },
+        { badge: 'ACTIVE NODE // 04', title: 'YOU TICK 7 PRECAUTIONS', desc: 'Toggle MFA, patching, AV/EDR, firewall + VPN, 3-2-1 backups, phishing awareness, and password manager.', prog: 'STEP 04 / 05' },
+        { badge: 'ACTIVE NODE // 05', title: 'RISK DROPS LIVE (MAX 80%)', desc: 'Watch your Protection climb to 80% as shields activate. Protection % is a heuristic from security best practices, not learned from the dataset.', prog: 'STEP 05 / 05' }
+      ];
+      var nodes = document.querySelectorAll('.map-node');
+      nodes.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var i = parseInt(btn.getAttribute('data-step'), 10);
+          var s = steps[i];
+          document.getElementById('detail-badge').textContent = s.badge;
+          document.getElementById('detail-title').textContent = s.title;
+          document.getElementById('detail-desc').textContent = s.desc;
+          document.getElementById('map-progress').textContent = s.prog;
+          nodes.forEach(function (n) {
+            n.classList.remove('border-secondary', 'text-secondary', 'border-primary');
+            n.classList.add('border-outline', 'text-primary');
+          });
+          btn.classList.remove('border-outline', 'text-primary');
+          btn.classList.add('border-secondary', 'text-secondary');
+        });
+      });
+    })();
+  </script>
+
+
+</main>  <script src="/static/vendor/lenis.min.js" defer></script>
+  <script src="/static/vendor/gsap.min.js" defer></script>
+  <script src="/static/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="/static/js/bastion-motion.js" defer></script>
+</body></html>
