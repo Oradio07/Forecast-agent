@@ -2,6 +2,9 @@
 
 **TRIGON 2.0 Doomsday Data Hackathon**
 
+- **Live Website:** https://bastion6769.netlify.app/
+- **Live SENTRY Advisor App:** https://bastion6769.netlify.app/app
+
 > **Predicting cyber-attack outcomes with machine learning — and an honest look at what the data can tell us.**  
 > **Pipeline:** `Data → EDA & Cleaning → Model Training (model.pkl) → FastAPI / Static Web App (SENTRY Advisor)`
 
@@ -128,9 +131,14 @@ uvicorn server:app --reload --port 8000
 
 Then open **http://localhost:8000** (or **http://localhost:8000/app** for the SENTRY Advisor).
 
-### Option B — Static Web App (Netlify / GitHub Pages / Local)
+### Option B — Live Static Deployment (Netlify)
 
-Deploy the repository directly with `netlify.toml` (publish directory `.`). When `/api/diagnose` is unavailable, [pages/app.html](pages/app.html) automatically runs the client-side scoring engine so all features work without a Python server.
+The site is deployed on Netlify using `netlify.toml` (publish directory `.`):
+
+- **Home Showcase:** https://bastion6769.netlify.app/
+- **SENTRY Advisor App:** https://bastion6769.netlify.app/app
+
+When `/api/diagnose` is unavailable on static hosting, [pages/app.html](pages/app.html) automatically runs the client-side scoring engine so all features work directly in the browser without a Python server.
 
 ---
 
